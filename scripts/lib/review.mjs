@@ -94,8 +94,7 @@ const BASELINE_PATTERNS = [
     id: "hardcoded-secret",
     severity: "error",
     include: ["**/*"],
-    regex:
-      "(?:api[_-]?key|secret|token|password|passwd|private[_-]?key|access[_-]?key)\\s*[:=]\\s*[\"'][^\"'\\s]{8,}[\"']",
+    regex: "(?:api[_-]?key|secret|token|password|passwd|private[_-]?key|access[_-]?key)\\s*[:=]\\s*[\"'][^\"'\\s]{8,}[\"']",
     flags: "gi",
     message: "Hardcoded credential: move it to an environment variable",
   },
@@ -103,8 +102,7 @@ const BASELINE_PATTERNS = [
     id: "known-token",
     severity: "error",
     include: ["**/*"],
-    regex:
-      "AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----",
+    regex: "AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----",
     message: "Known credential format detected",
   },
   {
@@ -498,7 +496,9 @@ export function evaluate({ root, manifest = {}, sh, read, flags = {} }) {
       if (config.boundaries.length && CODE.test(entry.path)) {
         for (const rule of config.boundaries) {
           if (rule.from?.length && !matchAny(entry.path, rule.from)) continue;
-          for (const found of scanText.matchAll(/(?:import|export)[^"']*from\s*["']([^"']+)["']|require\s*\(\s*["']([^"']+)["']/g)) {
+          for (const found of scanText.matchAll(
+            /(?:import|export)[^"']*from\s*["']([^"']+)["']|require\s*\(\s*["']([^"']+)["']/g,
+          )) {
             const specifier = found[1] ?? found[2];
             if (!specifier) continue;
             const target = resolveSpecifier(specifier, entry.path, config.map);
@@ -528,10 +528,7 @@ export function evaluate({ root, manifest = {}, sh, read, flags = {} }) {
     const risk =
       errors > 0 || signoff.some((item) => item.path === entry.path)
         ? "high"
-        : lines > diff.maxFileLines ||
-            growth > diff.maxFileGrowth ||
-            warnings > 0 ||
-            churnRatio > diff.maxChurnRatio
+        : lines > diff.maxFileLines || growth > diff.maxFileGrowth || warnings > 0 || churnRatio > diff.maxChurnRatio
           ? "medium"
           : "low";
 
@@ -682,7 +679,9 @@ export function render(payload) {
     `  +${payload.summary.added} / -${payload.summary.deleted} · ${payload.summary.errors} error(s) · ${payload.summary.warnings} warning(s) · ${payload.summary.infos} info`,
   );
   for (const finding of payload.findings.slice(0, 25)) {
-    lines.push(`  ${finding.severity === "error" ? "✖" : finding.severity === "warn" ? "!" : "·"} ${finding.file}:${finding.line} ${finding.id} — ${finding.message}`);
+    lines.push(
+      `  ${finding.severity === "error" ? "✖" : finding.severity === "warn" ? "!" : "·"} ${finding.file}:${finding.line} ${finding.id} — ${finding.message}`,
+    );
   }
   if (payload.findings.length > 25) lines.push(`  … ${payload.findings.length - 25} more finding(s), use --json`);
   for (const gate of payload.gates) {
@@ -691,8 +690,6 @@ export function render(payload) {
   if (payload.signoff.length) {
     lines.push(`  sign-off: ${payload.signoff.map((item) => item.path).join(", ")}`);
   }
-  lines.push(
-    `${payload.ok ? "✓ review ok" : "✖ review blocked"} — ${payload.handoff.reason}`,
-  );
+  lines.push(`${payload.ok ? "✓ review ok" : "✖ review blocked"} — ${payload.handoff.reason}`);
   return lines.join("\n");
 }

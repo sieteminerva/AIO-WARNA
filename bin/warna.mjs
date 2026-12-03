@@ -128,6 +128,13 @@ function merge(defaults, user) {
   };
 }
 
+/** Reads the consumer's package.json so the scaffold adopts the real project name. */
+function detect(target) {
+  const pkg = readJson(join(target, "package.json"), null);
+  const name = typeof pkg?.name === "string" && pkg.name.trim() ? pkg.name.trim() : null;
+  return { name, source: name ? "package.json" : "folder" };
+}
+
 /** Loads the target manifest (or the template seed) and resolves the project name. */
 function loadManifest(target, name) {
   const defaults = readJson(join(ROOT, "warna.manifest.json"), {});
@@ -135,9 +142,19 @@ function loadManifest(target, name) {
   const existing = readJson(join(target, manifestRel), null);
   const legacy = readJson(join(target, "warna.manifest.json"), null);
   const user = existing ?? legacy ?? {};
+  const found = detect(target);
   const merged = merge(defaults, user);
-  merged.name = name ?? user.name ?? basename(target);
-  return { manifest: merged, manifestRel };
+
+  // `--name` wins, then an existing manifest, then the consumer's package.json, then the folder.
+  merged.name = name ?? user.name ?? found.name ?? basename(target);
+  merged.setup = user.setup ?? {
+    status: "pending",
+    project: merged.name,
+    source: user.name ? "manifest" : found.source,
+    since: new Date().toISOString().slice(0, 10),
+  };
+
+  return { manifest: merged, manifestRel, detected: found, fresh: existing === null && legacy === null };
 }
 
 /** The placeholder map — identical to `CreateWarna._tokens`. */
@@ -169,9 +186,7 @@ const inject = (raw, map) =>
 /** Files that must not be overwritten without `--force`. */
 function statefulOf(governance) {
   const project = governance.projectDir ?? ".guidance/project";
-  return new Set(
-    [governance.boardFile, governance.readmeDoc, `${project}/STATUS.md`, `${project}/PLAN.md`].filter(Boolean),
-  );
+  return new Set([governance.boardFile, governance.readmeDoc, `${project}/STATUS.md`, `${project}/PLAN.md`].filter(Boolean));
 }
 
 /** Target path already occupied? A misplaced alternative also counts as occupied. */
@@ -184,7 +199,7 @@ function conflict(target, outRel, manifest) {
 }
 
 function init(target, options) {
-  const { manifest, manifestRel } = loadManifest(target, options.name);
+  const { manifest, manifestRel, detected, fresh } = loadManifest(target, options.name);
   const governance = manifest.governance ?? {};
   const map = tokens(manifest);
   const stateful = statefulOf(governance);
@@ -222,7 +237,19 @@ function init(target, options) {
   }
 
   if (options.dry) {
-    return { target, dry: true, manifestRel, plan: plan.map(({ outRel }) => outRel), kept, warnings, written };
+    return {
+      target,
+      dry: true,
+      manifestRel,
+      project: manifest.name,
+      setup: manifest.setup,
+      detected,
+      fresh,
+      plan: plan.map(({ outRel }) => outRel),
+      kept,
+      warnings,
+      written,
+    };
   }
 
   for (const item of plan) {
@@ -237,7 +264,19 @@ function init(target, options) {
     written.push(item.outRel);
   }
 
-  return { target, dry: false, manifestRel, plan: plan.map(({ outRel }) => outRel), kept, warnings, written };
+  return {
+    target,
+    dry: false,
+    manifestRel,
+    project: manifest.name,
+    setup: manifest.setup,
+    detected,
+    fresh,
+    plan: plan.map(({ outRel }) => outRel),
+    kept,
+    warnings,
+    written,
+  };
 }
 
 /** Template integrity checks — catches a broken seed before it reaches a consumer. */
@@ -317,6 +356,10 @@ if (command === "init") {
       for (const path of result.dry ? result.plan : []) console.log(`[PLAN ] ${path}`);
       for (const path of result.kept) console.log(`[KEEP ] ${path}`);
       for (const warning of result.warnings) console.warn(`[WARN ] ${warning}`);
+      console.log(`[NAME ] ${result.project} (from ${result.detected.source})`);
+      console.log(
+        `[SETUP] ${result.setup?.status ?? "pending"} — align session.mjs, catalogue.mjs and manifest to this codebase, then set setup.status = "integrated"`,
+      );
       console.log(
         result.dry
           ? `\n[dry] ${result.plan.length} file(s) would be written to ${result.target}`

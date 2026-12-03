@@ -22,7 +22,7 @@ Item count limits alone are invalid (e.g., 3 bullets with 200 lines still violat
 
 ## 3. Reads, Direct Note Targets & Zone Locks
 
-- **Orient first:** Run `node scripts/session.mjs start`, then read only `.guidance/project/STATUS.md` and `.guidance/project/README.md` (read-only). Open a module/project `TASK.md` only for the active task and delete it when done.
+- **Orient first:** Run `node scripts/session.mjs start`, then read only `.guidance/project/STATUS.md` and `.guidance/project/README.md` (read-only). If `start` reports **SETUP pending**, tell the user that WARNA is not yet aligned to this codebase (session, catalogue, manifest) before doing anything else; after aligning them, set `setup.status` to `integrated` in the manifest. Open a module/project `TASK.md` only for the active task and delete it when done.
 - **Bounded output:** Keep terminal output compact (`git --no-pager`, `| head` / `| tail`). Never read lockfiles or generated build artifacts unless required.
 - **Direct-to-target notes:**
   - Session state / return point → `.guidance/project/STATUS.md`

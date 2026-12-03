@@ -17,11 +17,11 @@ the model and into deterministic Node.js `.mjs` scripts.
 
 WARNA is a zero-dependency harness. Three ways to put it in a project:
 
-| Channel | Command | Notes |
-| --- | --- | --- |
-| **Package (npx)** | `npx aio-warna init .` | No clone, no aio-kit. Writes only the template allowlist. |
-| **Manual clone** | `git clone https://github.com/sieteminerva/AIO-WARNA.git && node AIO-WARNA/bin/warna.mjs init .` | Same installer, run from the clone. |
-| **aio-kit** | `aio` scaffolder | Reads `warna.manifest.json`, resolves `{{TOKEN}}`, routes folders by manifest. |
+| Channel           | Command                                                                                          | Notes                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| **Package (npx)** | `npx aio-warna init .`                                                                           | No clone, no aio-kit. Writes only the template allowlist.                      |
+| **Manual clone**  | `git clone https://github.com/sieteminerva/AIO-WARNA.git && node AIO-WARNA/bin/warna.mjs init .` | Same installer, run from the clone.                                            |
+| **aio-kit**       | `aio` scaffolder                                                                                 | Reads `warna.manifest.json`, resolves `{{TOKEN}}`, routes folders by manifest. |
 
 Useful flags: `--name <project>`, `--force` (backup first, see `.guidance/.backup/`), `--dry`,
 `--json`. Template integrity: `node bin/warna.mjs verify`.
@@ -38,12 +38,12 @@ or an unacknowledged human sign-off path.
 
 ## Why
 
-| Problem | WARNA's answer |
-| --- | --- |
+| Problem                                              | WARNA's answer                                             |
+| ---------------------------------------------------- | ---------------------------------------------------------- |
 | Context obesity — agents scan blindly before writing | `AGENTS.md` router + bounded reads via `session.mjs start` |
-| Cross-agent friction — write-scope collisions | `REGISTRY.md` claim board with TTL |
-| Spec drift — contracts fall out of sync | `README.md` per module → compiled `.docs/catalogue.json` |
-| Ritual overhead on small tasks | Micro-Scope Mode (1–2 files) |
+| Cross-agent friction — write-scope collisions        | `REGISTRY.md` claim board with TTL                         |
+| Spec drift — contracts fall out of sync              | `README.md` per module → compiled `.docs/catalogue.json`   |
+| Ritual overhead on small tasks                       | Micro-Scope Mode (1–2 files)                               |
 
 ## Core pillars
 
@@ -58,15 +58,15 @@ or an unacknowledged human sign-off path.
 
 All scripts are dependency-free ES modules driven by `.guidance/manifest.json`:
 
-| Command | Purpose |
-| --- | --- |
-| `node scripts/session.mjs start` | STEP 0: tree, recent commits, logbook cards, live claims, budget warnings |
-| `node scripts/session.mjs cp` | CP-3 checkpoint: `CHANGED` / `PROVED` / `NEXT` pointer block |
-| `node scripts/session.mjs lint` | Budget and read-only zone gate |
-| `node scripts/session.mjs end` | Pre-compact handoff: cleanup, commit, claim release, report |
-| `node scripts/catalogue.mjs` | Dry run: catalogue size and drift |
-| `node scripts/catalogue.mjs --apply` | Compile `.docs/catalogue.json` |
-| `node scripts/catalogue.mjs --check` | Exit `1` when the catalogue is stale |
+| Command                              | Purpose                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------- |
+| `node scripts/session.mjs start`     | STEP 0: tree, recent commits, logbook cards, live claims, budget warnings |
+| `node scripts/session.mjs cp`        | CP-3 checkpoint: `CHANGED` / `PROVED` / `NEXT` pointer block              |
+| `node scripts/session.mjs lint`      | Budget and read-only zone gate                                            |
+| `node scripts/session.mjs end`       | Pre-compact handoff: cleanup, commit, claim release, report               |
+| `node scripts/catalogue.mjs`         | Dry run: catalogue size and drift                                         |
+| `node scripts/catalogue.mjs --apply` | Compile `.docs/catalogue.json`                                            |
+| `node scripts/catalogue.mjs --check` | Exit `1` when the catalogue is stale                                      |
 
 ## Layout
 

@@ -412,6 +412,18 @@ function start(f) {
 
   say(bold("\nGATE    "), gate);
 
+  const setup = manifest.setup ?? null;
+  if (setup && setup.status !== "integrated") {
+    say(
+      bold("\nSETUP   "),
+      `${setup.status} — WARNA is not fully integrated into this codebase${setup.project ? ` (${setup.project})` : ""}`,
+    );
+    say("  Tell the user: session.mjs, catalogue.mjs and the manifest may not match the real folders yet.");
+    say(dim(`  Align them, then set "setup": { "status": "integrated" } in ${manifest.governance?.manifestFile ?? ".guidance/manifest.json"}.`));
+  } else {
+    say(bold("\nSETUP   "), "integrated");
+  }
+
   if (f.issues.length > 0) {
     say(bold("\nBUDGETS "), `${f.issues.length} warning(s)`);
     for (const issue of f.issues) say(`  ! ${issue}`);
@@ -446,6 +458,7 @@ function start(f) {
       },
       claims: f.claims,
       gate,
+      setup,
       issues: f.issues,
       report: f.cards,
       doNotRead: ["detail docs", PLAN, "other dimensions", ...READ_ONLY_ZONES.map((z) => `${z}/`)],
@@ -542,6 +555,13 @@ async function end(f, ctx) {
       ? "SKIPPED — recorded as not proved"
       : `${review.payload.summary.errors} error(s), ${review.payload.summary.warnings} warning(s) — ${review.payload.ok ? "ok" : "BLOCKED"}`;
   step(10, "Review", reviewState);
+  step(
+    11,
+    "Setup",
+    manifest.setup?.status === "integrated"
+      ? "integrated"
+      : `${manifest.setup?.status ?? "unset"} — tell the user WARNA is not fully aligned to this codebase`,
+  );
   if (review && !skipReview) {
     for (const finding of review.payload.findings.filter((item) => item.severity === "error").slice(0, 5)) {
       say(`      ✖ ${finding.file}:${finding.line} ${finding.id} — ${finding.message}`);
@@ -605,6 +625,7 @@ async function end(f, ctx) {
         gate: gate || null,
         commit: dirty && !flag("--committed") ? "uncommitted" : "committed",
         taskDoc: doc || null,
+        setup: manifest.setup?.status ?? "unset",
         memory: task || null,
         logbook: {
           file: STATUS,

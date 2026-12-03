@@ -1,4 +1,5 @@
 > **STEP 0 (Mandatory):** Run `node scripts/session.mjs start`. Read **only** `.guidance/project/STATUS.md` (≤ {{STATUS_MAX_LINES}} lines) and `.guidance/project/README.md` (read-only).
+> If `start` reports **SETUP pending**, tell the user first that WARNA is not fully integrated (session/catalogue/manifest may not match the real codebase) before any other work.
 > Do **not** scan directories or open `docs/`, `.archieves/`, or other dimensions unless explicitly needed.
 > Claim your write scope in `.guidance/project/REGISTRY.md` **before** editing; overlapping an active scope = stop and ask.
 
