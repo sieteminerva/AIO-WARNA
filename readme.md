@@ -1,0 +1,70 @@
+# WARNA
+
+### **W**orkflow **A**rchitecture for **R**outing **N**ative **A**gents
+
+> _Workspace-Agnostic Rules for Navigating Agents — deterministic work agreements, rituals, and navigation for agents._
+
+WARNA is a lightweight, zero-dependency Spec-Driven Development (SDD) and multi-agent orchestration
+harness for monorepos and multi-project codebases. It treats the file system as the single source of
+truth and moves procedural rituals — bootstrapping, budgeting, catalogue compilation, handoff — out of
+the model and into deterministic Node.js `.mjs` scripts.
+
+**Full reference:** [`warna.md`](./warna.md)
+
+---
+
+## Why
+
+| Problem | WARNA's answer |
+| --- | --- |
+| Context obesity — agents scan blindly before writing | `AGENTS.md` router + bounded reads via `session.mjs start` |
+| Cross-agent friction — write-scope collisions | `REGISTRY.md` claim board with TTL |
+| Spec drift — contracts fall out of sync | `README.md` per module → compiled `.docs/catalogue.json` |
+| Ritual overhead on small tasks | Micro-Scope Mode (1–2 files) |
+
+## Core pillars
+
+- **Progressive disclosure** — `AGENTS.md` routes to `.guidance/` only for the active scope.
+- **Role lock** — `Discusser` · `Conceptor` · `Executor` (`Reviewer` planned): no premature execution.
+- **Bounded state** — `STATUS.md`, `PLAN.md`, `TASK.md`, `/memories/` all carry hard line budgets.
+- **TTL scope registry** — write scope claimed before the first edit, released on handoff.
+- **Atomic specs** — one `README.md` per module, compiled to `.docs/catalogue.json`.
+- **Deterministic rituals** — `start` · `cp` · `lint` · `end`, all zero-dependency.
+
+## CLI rituals
+
+All scripts are dependency-free ES modules driven by `.guidance/manifest.json`:
+
+| Command | Purpose |
+| --- | --- |
+| `node scripts/session.mjs start` | STEP 0: tree, recent commits, logbook cards, live claims, budget warnings |
+| `node scripts/session.mjs cp` | CP-3 checkpoint: `CHANGED` / `PROVED` / `NEXT` pointer block |
+| `node scripts/session.mjs lint` | Budget and read-only zone gate |
+| `node scripts/session.mjs end` | Pre-compact handoff: cleanup, commit, claim release, report |
+| `node scripts/catalogue.mjs` | Dry run: catalogue size and drift |
+| `node scripts/catalogue.mjs --apply` | Compile `.docs/catalogue.json` |
+| `node scripts/catalogue.mjs --check` | Exit `1` when the catalogue is stale |
+
+## Layout
+
+```txt
+AGENTS.md                 # Root router: roles, dimensions, zone locks, cleanup
+.guidance/
+  AGENTS_RULES.md         # Operational contract (budgets, claims, handoff)
+  manifest.json           # Project manifest (limits, dimensions, zones)
+  mandatory/              # Baseline engineering conventions
+  project/
+    STATUS.md             # Bounded session logbook
+    PLAN.md               # Bounded active queue
+    REGISTRY.md           # Live write-scope claim board
+    README.md             # Read-only project flow map
+scripts/
+  session.mjs             # Ritual runner
+  catalogue.mjs           # Atomic README -> catalogue.json compiler
+warna.manifest.json       # Default manifest seed
+```
+
+## Status
+
+Reference implementation in progress. See `.guidance/project/STATUS.md` for the current logbook and
+`warna.md` for the full architecture, zone governance, and generator (`aio-kit`) documentation.
