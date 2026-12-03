@@ -13,6 +13,29 @@ the model and into deterministic Node.js `.mjs` scripts.
 
 ---
 
+## Install
+
+WARNA is a zero-dependency harness. Three ways to put it in a project:
+
+| Channel | Command | Notes |
+| --- | --- | --- |
+| **Package (npx)** | `npx aio-warna init .` | No clone, no aio-kit. Writes only the template allowlist. |
+| **Manual clone** | `git clone https://github.com/sieteminerva/AIO-WARNA.git && node AIO-WARNA/bin/warna.mjs init .` | Same installer, run from the clone. |
+| **aio-kit** | `aio` scaffolder | Reads `warna.manifest.json`, resolves `{{TOKEN}}`, routes folders by manifest. |
+
+Useful flags: `--name <project>`, `--force` (backup first, see `.guidance/.backup/`), `--dry`,
+`--json`. Template integrity: `node bin/warna.mjs verify`.
+
+## Review
+
+`node scripts/session.mjs review [--json]` audits the files a change touches — diff churn, file
+and block bloat, universal hygiene/security patterns, read-only zone violations, and (opt-in)
+project gates from `manifest.gates`. Read-only by default; `--json` emits one document with
+`door: "review"` for wrappers such as aio-kit. `session.mjs end` blocks while review has errors
+or an unacknowledged human sign-off path.
+
+---
+
 ## Why
 
 | Problem | WARNA's answer |

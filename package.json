@@ -1,0 +1,37 @@
+{
+  "name": "aio-warna",
+  "version": "1.2.0",
+  "description": "WARNA — Workflow Architecture for Routing Native Agents. Zero-dependency SDD and multi-agent orchestration harness.",
+  "type": "module",
+  "bin": {
+    "warna": "bin/warna.mjs"
+  },
+  "files": [
+    "AGENTS.md",
+    "warna.md",
+    "warna.manifest.json",
+    ".guidance",
+    "scripts"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "verify": "node bin/warna.mjs verify",
+    "review": "node scripts/session.mjs review",
+    "test": "node bin/warna.mjs verify"
+  },
+  "keywords": [
+    "warna",
+    "agents",
+    "sdd",
+    "harness",
+    "workflow",
+    "aio"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sieteminerva/AIO-WARNA.git"
+  }
+}

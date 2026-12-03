@@ -8,7 +8,7 @@
     "mandatoryDir": ".guidance/mandatory",
     "projectDir": ".guidance/project",
     "docsDir": "docs",
-    "scriptsDir": ".tools/scripts",
+    "scriptsDir": "scripts",
     "manifestFile": ".guidance/manifest.json",
     "warnaDoc": ".guidance/warna.md",
     "boardFile": ".guidance/project/REGISTRY.md",
@@ -86,9 +86,9 @@
     {
       "name": "Rituals & Scripts",
       "paths": [
-        ".tools/scripts/**"
+        "scripts/**"
       ],
-      "router": ".tools/scripts/session.mjs"
+      "router": "scripts/session.mjs"
     },
     {
       "name": "Source",
@@ -129,13 +129,58 @@
       "## Entry & Contract"
     ]
   },
+  "gates": {
+    "fast": {
+      "command": "node scripts/session.mjs lint",
+      "desc": "budgets, read-only zones, and static review",
+      "timeoutMs": 120000
+    },
+    "full": {
+      "command": "node scripts/session.mjs lint && node scripts/catalogue.mjs --check",
+      "desc": "lint plus catalogue drift",
+      "timeoutMs": 300000
+    }
+  },
+  "review": {
+    "enabled": true,
+    "requiredBeforeEnd": true,
+    "scope": "auto",
+    "base": "auto",
+    "diff": {
+      "maxFiles": 20,
+      "maxAdded": 600,
+      "maxDeleted": 300,
+      "maxChurnRatio": 3,
+      "maxFileLines": 500,
+      "maxFileGrowth": 200,
+      "maxFunctionLines": 80,
+      "maxFileBytes": 262144
+    },
+    "secrets": {
+      "enabled": true,
+      "minLength": 16,
+      "entropy": 4,
+      "allow": [
+        "example",
+        "redacted",
+        "xxxx",
+        "changeme",
+        "placeholder",
+        "your-"
+      ]
+    },
+    "patterns": [],
+    "boundaries": [],
+    "map": {},
+    "humanSignOff": []
+  },
   "rituals": {
     "gitLogCount": 8,
     "sessionNotesFile": ".temp/session-notes.txt",
-    "verifyCommand": "node .tools/scripts/session.mjs lint",
+    "verifyCommand": "node scripts/session.mjs lint",
     "verifyPipeline": [
-      "node .tools/scripts/session.mjs lint",
-      "node .tools/scripts/catalogue.mjs --check"
+      "node scripts/session.mjs lint",
+      "node scripts/catalogue.mjs --check"
     ]
   }
 }

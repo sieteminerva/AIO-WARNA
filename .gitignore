@@ -11,6 +11,8 @@ lerna-debug.log*
 .docs-temp
 draft
 .archives
+.archieves
+.guidance/.backup
 node_modules
 dist
 .vite-temp

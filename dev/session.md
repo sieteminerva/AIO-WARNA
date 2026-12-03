@@ -4,11 +4,11 @@ The WARNA session bridge. Read-only: it never edits the repo; it prints the stat
 skeletons you paste elsewhere.
 
 ```bash
-node .tools/scripts/session.mjs start   # STEP 0: tree, git log, logbook cards, claims, lint
-node .tools/scripts/session.mjs cp      # CP-3 block (three pointer lines)
-node .tools/scripts/session.mjs end     # pre-compact handoff checklist + skeletons
-node .tools/scripts/session.mjs lint    # budgets, card cap, read-only zones
-node .tools/scripts/session.mjs --help  # flags and examples
+node scripts/session.mjs start   # STEP 0: tree, git log, logbook cards, claims, lint
+node scripts/session.mjs cp      # CP-3 block (three pointer lines)
+node scripts/session.mjs end     # pre-compact handoff checklist + skeletons
+node scripts/session.mjs lint    # budgets, card cap, read-only zones
+node scripts/session.mjs --help  # flags and examples
 ```
 
 ## Interactive vs non-interactive
@@ -41,14 +41,14 @@ When any condition fails, each field falls back to its flag value, then to its d
 The npm scripts already do:
 
 ```bash
-npm run session:cp     # node .tools/scripts/session.mjs cp --no-prompt
-npm run session:end    # node .tools/scripts/session.mjs end --no-prompt
+npm run session:cp     # node scripts/session.mjs cp --no-prompt
+npm run session:end    # node scripts/session.mjs end --no-prompt
 ```
 
 Fill the fields on the same line so the handoff carries real numbers:
 
 ```bash
-node .tools/scripts/session.mjs end --no-prompt \
+node scripts/session.mjs end --no-prompt \
   --gate "typecheck + build OK" \
   --proved "npm run build → OK; lint OK" \
   --unproved "GitHub Pages not enabled" \
@@ -61,8 +61,8 @@ In this workspace `node` is aliased to `winpty node.exe`. **Any pipe or redirect
 stdout makes winpty print `stdout is not a tty` and exit before the script runs:
 
 ```bash
-node .tools/scripts/session.mjs end --no-prompt > .temp/handoff.txt   # wrong
-node.exe .tools/scripts/session.mjs end --no-prompt > .temp/handoff.txt # right
+node scripts/session.mjs end --no-prompt > .temp/handoff.txt   # wrong
+node.exe scripts/session.mjs end --no-prompt > .temp/handoff.txt # right
 ```
 
 Use `node.exe` whenever you pipe/redirect; otherwise drop the pipe. `start` and `lint` are

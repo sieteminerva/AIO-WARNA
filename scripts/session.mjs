@@ -11,12 +11,14 @@
  *   node scripts/session.mjs cp        CP-3 — one checkpoint block, three pointer lines
  *   node scripts/session.mjs end       Pre-compact handoff checklist, audit, and skeletons
  *   node scripts/session.mjs lint      Check line budgets, card cap, and read-only zone violations
+ *   node scripts/session.mjs review    Static review of changed files (diff, bloat, hygiene, gates)
  *   node scripts/session.mjs --help
  */
 import { execSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { createInterface } from "node:readline/promises";
+import { evaluate as evaluateReview, render as renderReview } from "./lib/review.mjs";
 
 const ROOT = process.cwd();
 const MANIFEST_FILES = [".guidance/manifest.json", "warna.manifest.json"];
@@ -72,11 +74,12 @@ const valueOf = (name) => {
   const index = argv.indexOf(name);
   return index === -1 ? undefined : argv[index + 1];
 };
+/** Every value of a repeated flag, e.g. `--signoff a --signoff b`. */
+const valuesOf = (name) =>
+  argv.reduce((acc, arg, index) => (arg === name && argv[index + 1] ? [...acc, argv[index + 1]] : acc), []);
 
 function loadManifest() {
-  const manifestFile = MANIFEST_FILES.map((file) => join(ROOT, file)).find(
-    (full) => existsSync(full),
-  );
+  const manifestFile = MANIFEST_FILES.map((file) => join(ROOT, file)).find((full) => existsSync(full));
   const rawText = manifestFile ? text(relative(ROOT, manifestFile)) : "";
   if (!rawText) return DEFAULT_MANIFEST;
   try {
@@ -87,21 +90,15 @@ function loadManifest() {
       governance: {
         ...DEFAULT_MANIFEST.governance,
         ...(parsed.governance || {}),
-        readOnlyZones:
-          parsed.governance?.readOnlyZones ??
-          DEFAULT_MANIFEST.governance.readOnlyZones,
-        ephemeralZones:
-          parsed.governance?.ephemeralZones ??
-          DEFAULT_MANIFEST.governance.ephemeralZones,
+        readOnlyZones: parsed.governance?.readOnlyZones ?? DEFAULT_MANIFEST.governance.readOnlyZones,
+        ephemeralZones: parsed.governance?.ephemeralZones ?? DEFAULT_MANIFEST.governance.ephemeralZones,
         limits: {
           ...DEFAULT_MANIFEST.governance.limits,
           ...(parsed.governance?.limits || {}),
         },
       },
       dimensions:
-        Array.isArray(parsed.dimensions) && parsed.dimensions.length > 0
-          ? parsed.dimensions
-          : DEFAULT_MANIFEST.dimensions,
+        Array.isArray(parsed.dimensions) && parsed.dimensions.length > 0 ? parsed.dimensions : DEFAULT_MANIFEST.dimensions,
       rituals: {
         ...DEFAULT_MANIFEST.rituals,
         ...(parsed.rituals || {}),
@@ -117,16 +114,9 @@ const LIMITS = manifest.governance.limits;
 const PROJECT_DIR = manifest.governance.projectDir || ".guidance/project";
 const STATUS = join(PROJECT_DIR, "STATUS.md").replace(/\\/g, "/");
 const PLAN = join(PROJECT_DIR, "PLAN.md").replace(/\\/g, "/");
-const README_DOC = (
-  manifest.governance.readmeDoc || join(PROJECT_DIR, "README.md")
-).replace(/\\/g, "/");
-const BOARD = (
-  manifest.governance.boardFile || join(PROJECT_DIR, "REGISTRY.md")
-).replace(/\\/g, "/");
-const READ_ONLY_ZONES = manifest.governance.readOnlyZones || [
-  "docs",
-  ".archieves",
-];
+const README_DOC = (manifest.governance.readmeDoc || join(PROJECT_DIR, "README.md")).replace(/\\/g, "/");
+const BOARD = (manifest.governance.boardFile || join(PROJECT_DIR, "REGISTRY.md")).replace(/\\/g, "/");
+const READ_ONLY_ZONES = manifest.governance.readOnlyZones || ["docs", ".archieves"];
 const DIMENSION_NAMES = manifest.dimensions.map((d) => d.name);
 
 const USAGE = `
@@ -136,16 +126,36 @@ WARNA session ritual runner (manifest-driven, read-only).
   node scripts/session.mjs cp        CP-3: one checkpoint block, three pointer lines
   node scripts/session.mjs end       Pre-compact handoff checklist, audit, and skeletons
   node scripts/session.mjs lint      Validate line budgets, card cap, and read-only zones
+  node scripts/session.mjs review    Static review of changed files: diff/bloat, hygiene, secrets,
+                                     boundaries, and (opt-in) project gates
 
-Fields are prompted when stdin is a TTY; pass them as flags otherwise:
+Fields are prompted only when stdin AND stdout are TTYs; pass them as flags otherwise.
+Each prompt gives up after \`--prompt-timeout\` ms (default 45000) and uses the default,
+so an unattended attach can never hang the ritual.
+\`node\` is aliased to \`winpty node.exe\` in this workspace: piping or redirecting its stdout
+prints \`stdout is not a tty\` and exits. Use \`node.exe\` for pipes, or drop the pipe.
+Agents: always call \`cp\` / \`end\` with \`--no-prompt\` (the npm scripts already do).
 
   --dimension --changed --proved --next --blocks --n      (cp)
   --gate --doc --task --proved --unproved --next          (end)
   --no-prompt        never prompt, print the skeleton with placeholders
+  --prompt-timeout   ms before a prompt falls back to its default (default 45000)
   --ignore-dirty     do not treat uncommitted work as a blocker
   --committed        the batch is committed even though the tree is dirty
-  --json             emit pure JSON output
+  --json             emit pure JSON output (implies --no-prompt)
+Review flags (read-only unless --run-gates is passed):
+  --base <ref>       diff base (default: review.base / auto upstream merge-base)
+  --scope <mode>     auto | git | claims
+  --run-gates <ids>  run project gates from the manifest (comma list or "all")
+  --fail-on <level>  error (default) | warn
+  --out <file>       write the review JSON to a file (the only write)
+
   --no-colour        disable ANSI colours
+
+Examples:
+  node scripts/session.mjs end --no-prompt
+  node scripts/session.mjs end --no-prompt --gate "typecheck+build OK" --proved "npm run build → OK" --unproved "pages publish" --next "seed live sheet"
+  node.exe scripts/session.mjs end --no-prompt > .temp/handoff.txt
 `;
 
 if (flag("--help") || command === "help") {
@@ -185,15 +195,18 @@ const useColour = process.stdout.isTTY && !flag("--no-colour");
 const dim = (s) => (useColour ? `\x1b[2m${s}\x1b[0m` : s);
 const bold = (s) => (useColour ? `\x1b[1m${s}\x1b[0m` : s);
 
-const lines = (value, count) =>
-  value.split(/\r?\n/).filter(Boolean).slice(0, count);
+const lines = (value, count) => value.split(/\r?\n/).filter(Boolean).slice(0, count);
 
 const asJson = flag("--json");
+const promptTimeout = (() => {
+  const ms = Number(valueOf("--prompt-timeout") || 45000);
+  return Number.isFinite(ms) && ms > 0 ? ms : 45000;
+})();
+const ASK_TIMEOUT = Symbol("ask-timeout");
 const say = (...args) => {
   if (!asJson) console.log(...args);
 };
-const emit = (payload) =>
-  process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
+const emit = (payload) => process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
 
 /** Rows of the claim board — an empty list means no live writer. */
 function claimRows() {
@@ -225,13 +238,9 @@ function findTaskFiles(dir, out = []) {
   if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (
-      [
-        "node_modules",
-        ".git",
-        "dist",
-        ...READ_ONLY_ZONES,
-        ...(manifest.governance.ephemeralZones || []),
-      ].includes(entry.name)
+      ["node_modules", ".git", "dist", ...READ_ONLY_ZONES, ...(manifest.governance.ephemeralZones || [])].includes(
+        entry.name,
+      )
     ) {
       continue;
     }
@@ -251,53 +260,36 @@ function lintRepo(rawPorcelain = "") {
 
   const statusLines = lineCount(STATUS);
   if (statusLines > LIMITS.statusMaxLines) {
-    issues.push(
-      `${STATUS}: ${statusLines} lines exceeds budget (${LIMITS.statusMaxLines})`,
-    );
+    issues.push(`${STATUS}: ${statusLines} lines exceeds budget (${LIMITS.statusMaxLines})`);
   }
 
   const planLines = lineCount(PLAN);
   if (planLines > LIMITS.planMaxLines) {
-    issues.push(
-      `${PLAN}: ${planLines} lines exceeds budget (${LIMITS.planMaxLines})`,
-    );
+    issues.push(`${PLAN}: ${planLines} lines exceeds budget (${LIMITS.planMaxLines})`);
   }
 
   const statusContent = text(STATUS);
   if (statusContent) {
-    const cardCount = statusContent
-      .split(/\r?\n/)
-      .filter((l) => /^###\s+/.test(l)).length;
+    const cardCount = statusContent.split(/\r?\n/).filter((l) => /^###\s+/.test(l)).length;
     if (cardCount > LIMITS.statusMaxCards) {
-      issues.push(
-        `${STATUS}: ${cardCount} cards exceeds max (${LIMITS.statusMaxCards})`,
-      );
+      issues.push(`${STATUS}: ${cardCount} cards exceeds max (${LIMITS.statusMaxCards})`);
     }
   }
 
   for (const taskFile of findTaskFiles(ROOT)) {
     const tLines = lineCount(taskFile);
     if (tLines > LIMITS.taskMaxLines) {
-      issues.push(
-        `${taskFile}: ${tLines} lines exceeds budget (${LIMITS.taskMaxLines})`,
-      );
+      issues.push(`${taskFile}: ${tLines} lines exceeds budget (${LIMITS.taskMaxLines})`);
     }
   }
 
-  const porcelainLines = rawPorcelain
-    ? rawPorcelain.split(/\r?\n/).filter(Boolean)
-    : [];
+  const porcelainLines = rawPorcelain ? rawPorcelain.split(/\r?\n/).filter(Boolean) : [];
   for (const rawLine of porcelainLines) {
     const filePath = rawLine.slice(3).trim().replace(/\\/g, "/");
     for (const zone of READ_ONLY_ZONES) {
       const normalizedZone = zone.replace(/^\/+|\/+$/g, "");
-      if (
-        filePath === normalizedZone ||
-        filePath.startsWith(`${normalizedZone}/`)
-      ) {
-        issues.push(
-          `Read-only zone touched: ${filePath} (zone: ${normalizedZone}/)`,
-        );
+      if (filePath === normalizedZone || filePath.startsWith(`${normalizedZone}/`)) {
+        issues.push(`Read-only zone touched: ${filePath} (zone: ${normalizedZone}/)`);
       }
     }
   }
@@ -311,9 +303,7 @@ function facts() {
   const rawEntries = lines(statusRaw, 40);
   const untracked = rawEntries.filter((l) => l.startsWith("??")).length;
   const stagedOrModified = rawEntries.filter((l) => !l.startsWith("??")).length;
-  const changed = rawEntries.map((line) =>
-    line.replace(/^(\?\?|[ MADRCU?!]{1,2})\s+/, ""),
-  );
+  const changed = rawEntries.map((line) => line.replace(/^(\?\?|[ MADRCU?!]{1,2})\s+/, ""));
   const logCount = Number(manifest.rituals?.gitLogCount) || 8;
 
   return {
@@ -348,22 +338,47 @@ function facts() {
   };
 }
 
-/** Free-text answer: the flag when given, else a prompt, else the fallback. */
-async function ask(rl, question, flagName, fallback = "") {
+/**
+ * Free-text answer: the flag when given, else a prompt, else the fallback.
+ *
+ * `ctx` is `{ rl }` and is mutated: a prompt that stays unanswered for
+ * `promptTimeout` ms closes the readline and later questions take their default,
+ * so a non-attended terminal can never hold the ritual open forever.
+ */
+async function ask(ctx, question, flagName, fallback = "") {
   const fromFlag = valueOf(flagName);
   if (fromFlag !== undefined) return fromFlag;
-  if (!rl) return fallback;
-  const answer = (
-    await rl.question(`  ${question}${fallback ? dim(` [${fallback}]`) : ""} `)
-  ).trim();
-  return answer || fallback;
+  if (!ctx.rl) return fallback;
+
+  const pending = ctx.rl.question(`  ${question}${fallback ? dim(` [${fallback}]`) : ""} `);
+  pending.catch(() => {});
+
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(ASK_TIMEOUT), promptTimeout);
+  });
+
+  const answer = await Promise.race([pending, timeout]);
+  clearTimeout(timer);
+
+  if (answer === ASK_TIMEOUT) {
+    say(dim(`  (no answer in ${Math.round(promptTimeout / 1000)}s — using ${fallback || "empty"})`));
+    try {
+      ctx.rl.close();
+    } catch {
+      /* already closed */
+    }
+    ctx.rl = null;
+    return fallback;
+  }
+
+  return String(answer ?? "").trim() || fallback;
 }
 
 /** Opens a readline only when the session is interactive on both ends. */
 function openPrompt() {
-  if (!process.stdin.isTTY || !process.stdout.isTTY || flag("--no-prompt")) {
-    return null;
-  }
+  if (asJson || flag("--no-prompt")) return null;
+  if (!process.stdin.isTTY || !process.stdout.isTTY) return null;
   return createInterface({ input: process.stdin, output: process.stdout });
 }
 
@@ -373,9 +388,7 @@ function openPrompt() {
 function start(f) {
   const verifyCmd =
     manifest.rituals?.verifyCommand ||
-    (Array.isArray(manifest.rituals?.verifyPipeline)
-      ? manifest.rituals.verifyPipeline.join(" && ")
-      : null) ||
+    (Array.isArray(manifest.rituals?.verifyPipeline) ? manifest.rituals.verifyPipeline.join(" && ") : null) ||
     "node scripts/session.mjs lint";
   const gate =
     f.staged + f.untracked > 0
@@ -388,23 +401,13 @@ function start(f) {
   say(bold("TREE    "), f.dirty ? `${f.changed.length} change(s)` : "clean");
   for (const line of f.changed) say(`  ${line}`);
 
-  say(
-    bold("\nRECENT  "),
-    `${f.recent.length} commit(s)`,
-    dim("(read: these are the log)"),
-  );
+  say(bold("\nRECENT  "), `${f.recent.length} commit(s)`, dim("(read: these are the log)"));
   for (const line of f.recent) say(`  ${line}`);
 
-  say(
-    bold("\nLOGBOOK "),
-    `${STATUS} — ${f.cards.length} card(s) (max ${LIMITS.statusMaxLines} lines)`,
-  );
+  say(bold("\nLOGBOOK "), `${STATUS} — ${f.cards.length} card(s) (max ${LIMITS.statusMaxLines} lines)`);
   f.cards.forEach((card, index) => say(`  ${index + 1}. ${card}`));
 
-  say(
-    bold("\nCLAIMS  "),
-    f.claims.length ? `${f.claims.length} live writer(s)` : "no live writer",
-  );
+  say(bold("\nCLAIMS  "), f.claims.length ? `${f.claims.length} live writer(s)` : "no live writer");
   for (const row of f.claims) say(`  ${row}`);
 
   say(bold("\nGATE    "), gate);
@@ -416,11 +419,7 @@ function start(f) {
 
   say(`\n${bold("REPORT THIS, then stop and ask which card:")}`);
   f.cards.forEach((card, index) => say(`  ${index + 1}. ${card}`));
-  say(
-    dim(
-      "  Say the detail is NOT read yet, and that the git commands are unavailable if they are.",
-    ),
-  );
+  say(dim("  Say the detail is NOT read yet, and that the git commands are unavailable if they are."));
 
   say(
     `\n${bold("DO NOT read yet:")} detail docs, ${PLAN}, other dimensions, ${READ_ONLY_ZONES.map((z) => `${z}/`).join(", ")}`,
@@ -449,12 +448,7 @@ function start(f) {
       gate,
       issues: f.issues,
       report: f.cards,
-      doNotRead: [
-        "detail docs",
-        PLAN,
-        "other dimensions",
-        ...READ_ONLY_ZONES.map((z) => `${z}/`),
-      ],
+      doNotRead: ["detail docs", PLAN, "other dimensions", ...READ_ONLY_ZONES.map((z) => `${z}/`)],
       next: "ask which card to continue",
     });
   }
@@ -463,45 +457,19 @@ function start(f) {
 // ─────────────────────────────────────────────────────────────────────────────
 // cp — the checkpoint
 // ─────────────────────────────────────────────────────────────────────────────
-async function checkpoint(f, rl) {
+async function checkpoint(f, ctx) {
   const dimHint = DIMENSION_NAMES.join("|");
   const defaultDim = DIMENSION_NAMES[0] || "Project";
 
   say(bold(`\nCP-${LIMITS.checkpointLines} — ${f.stamp}`));
-  say(
-    dim(
-      `  ${LIMITS.checkpointLines} pointer lines. No prose — prose belongs in a file.\n`,
-    ),
-  );
+  say(dim(`  ${LIMITS.checkpointLines} pointer lines. No prose — prose belongs in a file.\n`));
 
-  const dimension = await ask(
-    rl,
-    `Dimension (${dimHint}):`,
-    "--dimension",
-    defaultDim,
-  );
-  const changedIn = await ask(
-    rl,
-    "CHANGED → <path>:<symbol> (<test|command>):",
-    "--changed",
-    f.changed[0] ?? "",
-  );
-  const proved = await ask(
-    rl,
-    "PROVED  → <command> → <measured>:",
-    "--proved",
-    "",
-  );
-  const next = await ask(rl, "NEXT    → <one action>:", "--next", "");
-  const blocks = await ask(rl, "blocks (none|item):", "--blocks", "none");
-  const n = Number(
-    await ask(
-      rl,
-      "CP number:",
-      "--n",
-      String(Number(sh("git rev-list --count HEAD") || 0)),
-    ),
-  );
+  const dimension = await ask(ctx, `Dimension (${dimHint}):`, "--dimension", defaultDim);
+  const changedIn = await ask(ctx, "CHANGED → <path>:<symbol> (<test|command>):", "--changed", f.changed[0] ?? "");
+  const proved = await ask(ctx, "PROVED  → <command> → <measured>:", "--proved", "");
+  const next = await ask(ctx, "NEXT    → <one action>:", "--next", "");
+  const blocks = await ask(ctx, "blocks (none|item):", "--blocks", "none");
+  const n = Number(await ask(ctx, "CP number:", "--n", String(Number(sh("git rev-list --count HEAD") || 0))));
 
   const block = [
     `CP ${Number.isFinite(n) ? n : "?"} ${f.stamp} ${dimension}`,
@@ -510,9 +478,7 @@ async function checkpoint(f, rl) {
     `NEXT    → ${next || "<one action>"} | blocks: ${blocks}`,
   ].join("\n");
 
-  say(
-    `\n${bold(`paste into /memories/session/<task>.md (keep last 3 only, total ≤ ${LIMITS.memoryMaxLines} lines):`)}\n`,
-  );
+  say(`\n${bold(`paste into /memories/session/<task>.md (keep last 3 only, total ≤ ${LIMITS.memoryMaxLines} lines):`)}\n`);
   say(block);
   say("");
 
@@ -536,113 +502,84 @@ async function checkpoint(f, rl) {
 // ─────────────────────────────────────────────────────────────────────────────
 // end — the pre-compact handoff
 // ─────────────────────────────────────────────────────────────────────────────
-async function end(f, rl) {
+async function end(f, ctx) {
   say(bold(`\nPre-compact handoff — ${f.stamp}`));
   say(dim(`  HEAD ${f.head}\n`));
 
   const dirty = f.dirty && !flag("--ignore-dirty");
-  const step = (n, title, state) =>
-    say(`${String(n).padStart(2)}. ${title} — ${state}`);
+  const step = (n, title, state) => say(`${String(n).padStart(2)}. ${title} — ${state}`);
 
-  step(
-    1,
-    "Stop clean",
-    dirty ? `${f.changed.length} uncommitted change(s)` : "nothing in flight",
-  );
+  step(1, "Stop clean", dirty ? `${f.changed.length} uncommitted change(s)` : "nothing in flight");
   if (dirty) for (const line of f.changed) say(`      ${line}`);
 
-  const gate = await ask(rl, "2. Gate result (or `md-only`):", "--gate", "");
+  const gate = await ask(ctx, "2. Gate result (or `md-only`):", "--gate", "");
   step(2, "Gate", gate || "NOT RECORDED");
 
-  step(
-    3,
-    "Commit",
-    dirty && !flag("--committed")
-      ? "UNCOMMITTED — an uncommitted batch does not survive"
-      : "committed",
-  );
+  step(3, "Commit", dirty && !flag("--committed") ? "UNCOMMITTED — an uncommitted batch does not survive" : "committed");
 
-  const doc = await ask(
-    rl,
-    "4. Active TASK.md path (or empty if deleted/none):",
-    "--doc",
-    "",
-  );
-  step(
-    4,
-    "Task doc",
-    doc
-      ? `${doc} (≤ ${LIMITS.taskMaxLines} lines) — update Next: or delete if done`
-      : "none / cleaned",
-  );
+  const doc = await ask(ctx, "4. Active TASK.md path (or empty if deleted/none):", "--doc", "");
+  step(4, "Task doc", doc ? `${doc} (≤ ${LIMITS.taskMaxLines} lines) — update Next: or delete if done` : "none / cleaned");
 
-  const task = await ask(
-    rl,
-    "5. Session memory file (/memories/session/<task>.md):",
-    "--task",
-    "",
-  );
+  const task = await ask(ctx, "5. Session memory file (/memories/session/<task>.md):", "--task", "");
   step(
     5,
     "Memory",
-    task
-      ? `${task} — pointer + last 3 CPs only (≤ ${LIMITS.memoryMaxLines} lines total)`
-      : "no memory file",
+    task ? `${task} — pointer + last 3 CPs only (≤ ${LIMITS.memoryMaxLines} lines total)` : "no memory file",
   );
 
-  step(
-    6,
-    "Logbook",
-    `${f.cards.length} card(s) in ${STATUS} (≤ ${LIMITS.statusMaxLines} lines) — rewrite, newest on top`,
-  );
-  step(
-    7,
-    "Queue/Plan",
-    `${PLAN} (≤ ${LIMITS.planMaxLines} lines) — update only if queue/stage changed`,
-  );
-  step(
-    8,
-    "Report",
-    "four bullets (Changed, Proved, Unproved, Next) in chat language",
-  );
-  step(
-    9,
-    "Claim row",
-    f.claims.length ? `LIVE in ${BOARD} — release it` : "already empty",
-  );
+  step(6, "Logbook", `${f.cards.length} card(s) in ${STATUS} (≤ ${LIMITS.statusMaxLines} lines) — rewrite, newest on top`);
+  step(7, "Queue/Plan", `${PLAN} (≤ ${LIMITS.planMaxLines} lines) — update only if queue/stage changed`);
+  step(8, "Report", "four bullets (Changed, Proved, Unproved, Next) in chat language");
+  step(9, "Claim row", f.claims.length ? `LIVE in ${BOARD} — release it` : "already empty");
+
+  const review = reviewPayload(f);
+  const skipReview = flag("--skip-review");
+  const signoffs = valuesOf("--signoff");
+  const verdict = valueOf("--verdict");
+  const reviewState = !review
+    ? "disabled in manifest"
+    : skipReview
+      ? "SKIPPED — recorded as not proved"
+      : `${review.payload.summary.errors} error(s), ${review.payload.summary.warnings} warning(s) — ${review.payload.ok ? "ok" : "BLOCKED"}`;
+  step(10, "Review", reviewState);
+  if (review && !skipReview) {
+    for (const finding of review.payload.findings.filter((item) => item.severity === "error").slice(0, 5)) {
+      say(`      ✖ ${finding.file}:${finding.line} ${finding.id} — ${finding.message}`);
+    }
+    if (review.payload.signoff.length) {
+      say(
+        `      sign-off: ${review.payload.signoff.map((item) => item.path).join(", ")}` +
+          (signoffs.length ? ` (acknowledged: ${signoffs.join(", ")})` : " (NOT acknowledged)"),
+      );
+    }
+  }
+
+  const reviewRequired = Boolean(review && manifest.review?.requiredBeforeEnd !== false && !skipReview);
+  const reviewBlocked =
+    reviewRequired &&
+    (review.payload.summary.errors > 0 ||
+      review.payload.gates.some((gate) => gate.status === "failed" || gate.status === "timeout") ||
+      (review.payload.signoff.length > 0 && signoffs.length === 0));
 
   if (f.issues.length > 0) {
     say(`\n${bold("── budget & zone warnings ──")}`);
     for (const issue of f.issues) say(`  ! ${issue}`);
   }
 
-  const proved = await ask(
-    rl,
-    "PROVED → <command> → <number>:",
-    "--proved",
-    gate,
-  );
-  const unproved = await ask(
-    rl,
-    "NOT PROVED:",
-    "--unproved",
-    "nothing outstanding",
-  );
-  const next = await ask(rl, "NEXT → <single action>:", "--next", "");
+  const proved = await ask(ctx, "PROVED → <command> → <number>:", "--proved", gate);
+  const unproved = await ask(ctx, "NOT PROVED:", "--unproved", "nothing outstanding");
+  const next = await ask(ctx, "NEXT → <single action>:", "--next", "");
 
   say(`\n${bold("── report to the user ──")}`);
   say(`Sampai di sini.`);
-  say(
-    `\nCHANGED → ${f.changed.length ? f.changed.slice(0, 6).join(", ") : "nothing pending"}`,
-  );
+  say(`\nCHANGED → ${f.changed.length ? f.changed.slice(0, 6).join(", ") : "nothing pending"}`);
   say(`PROVED  → ${proved || "<command> → <number>"}`);
   say(`NOT PROVED → ${unproved}`);
+  say(`REVIEW  → ${reviewState}`);
   say(`NEXT    → ${next || "<one action>"}`);
   say(`\nSilakan compact / buka chat baru.`);
 
-  say(
-    `\n${bold(`── memory skeleton (overwrite, ≤ ${LIMITS.memoryMaxLines} lines, no STATUS mirror) ──`)}`,
-  );
+  say(`\n${bold(`── memory skeleton (overwrite, ≤ ${LIMITS.memoryMaxLines} lines, no STATUS mirror) ──`)}`);
   say(`Task: ${doc || "<none>"}`);
   say(`State: ${f.head}`);
   say(`Next: ${next || "<one action>"}`);
@@ -651,22 +588,11 @@ async function end(f, rl) {
   say(`### 1. <newest — one line from the last commit> — active`);
   say(`**Open:** ${next || "<what is left>"}`);
   say("→ " + (doc || README_DOC));
-  say(
-    dim(
-      `  Max ${LIMITS.statusMaxCards} cards; demote older cards and drop cards past the cap.`,
-    ),
-  );
+  say(dim(`  Max ${LIMITS.statusMaxCards} cards; demote older cards and drop cards past the cap.`));
 
   say(`\n${bold("── commit shape ──")}`);
-  say(
-    "<type>(<scope>): <imperative summary, <= 72 chars>\n\n- <finding> → <fix> → <evidence>\n",
-  );
-  if (dirty)
-    say(
-      dim(
-        "  Uncommitted work is blocking this handoff — commit or revert first.\n",
-      ),
-    );
+  say("<type>(<scope>): <imperative summary, <= 72 chars>\n\n- <finding> → <fix> → <evidence>\n");
+  if (dirty) say(dim("  Uncommitted work is blocking this handoff — commit or revert first.\n"));
 
   if (asJson) {
     emit({
@@ -686,8 +612,20 @@ async function end(f, rl) {
           maxLines: LIMITS.statusMaxLines,
         },
         claimRow: f.claims.length ? "release" : "empty",
+        review: review
+          ? {
+              ok: review.payload.ok,
+              skipped: skipReview,
+              errors: review.payload.summary.errors,
+              warnings: review.payload.summary.warnings,
+              signoff: review.payload.signoff.map((item) => item.path),
+              acknowledged: signoffs,
+              verdict: verdict ?? null,
+            }
+          : "disabled",
       },
       issues: f.issues,
+      review: review ? review.payload : null,
       report: {
         changed: f.changed.slice(0, 6),
         proved: proved || null,
@@ -696,9 +634,52 @@ async function end(f, rl) {
       },
       memorySkeleton: { task: doc || null, state: f.head, next: next || null },
       commitShape: "<type>(<scope>): <imperative summary, <= 72 chars>",
-      blocked: dirty && !flag("--committed"),
+      blocked: (dirty && !flag("--committed")) || reviewBlocked,
     });
   }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// review — the static review door
+// ─────────────────────────────────────────────────────────────────────────────
+/** Runs the universal review engine with the current flags. Returns `null` when disabled. */
+function reviewPayload(f) {
+  if (manifest.review?.enabled === false) return null;
+  return evaluateReview({
+    root: ROOT,
+    manifest,
+    sh,
+    read: text,
+    flags: {
+      base: valueOf("--base"),
+      scope: valueOf("--scope"),
+      runGates: valueOf("--run-gates"),
+      failOn: valueOf("--fail-on"),
+      stamp: f.stamp,
+      head: f.head,
+    },
+  });
+}
+
+function runReview(f) {
+  const result = reviewPayload(f);
+  if (!result) {
+    if (asJson) emit({ door: "review", format: 1, enabled: false, ok: true });
+    else console.log("WARNA review is disabled in the manifest (review.enabled = false).");
+    process.exitCode = 0;
+    return;
+  }
+
+  const out = valueOf("--out");
+  if (out) {
+    const target = join(ROOT, out);
+    writeFileSync(target, `${JSON.stringify(result.payload, null, 2)}\n`);
+    if (!asJson) console.error(`[review] wrote ${out}`);
+  }
+
+  if (asJson) emit(result.payload);
+  else console.log(renderReview(result.payload));
+  process.exitCode = result.exit;
 }
 
 function runLint(f) {
@@ -716,9 +697,7 @@ function runLint(f) {
   }
 
   if (f.issues.length === 0) {
-    console.log(
-      `WARNA lint OK (budgets & read-only zones [${READ_ONLY_ZONES.join(", ")}] clean).`,
-    );
+    console.log(`WARNA lint OK (budgets & read-only zones [${READ_ONLY_ZONES.join(", ")}] clean).`);
     process.exitCode = 0;
     return;
   }
@@ -731,19 +710,17 @@ function runLint(f) {
 }
 
 const f = facts();
-const rl = openPrompt();
+const ctx = { rl: openPrompt() };
 try {
   if (command === "start") start(f);
-  else if (command === "cp" || command === "checkpoint")
-    await checkpoint(f, rl);
-  else if (command === "end" || command === "pre-compact") await end(f, rl);
+  else if (command === "cp" || command === "checkpoint") await checkpoint(f, ctx);
+  else if (command === "end" || command === "pre-compact") await end(f, ctx);
   else if (command === "lint") runLint(f);
+  else if (command === "review") runReview(f);
   else {
-    console.error(
-      `Unknown door "${command}". Try: start · cp · end · lint · --help`,
-    );
+    console.error(`Unknown door "${command}". Try: start · cp · end · lint · review · --help`);
     process.exitCode = 1;
   }
 } finally {
-  rl?.close();
+  ctx.rl?.close();
 }
