@@ -10,6 +10,7 @@
 - **Discusser:** Discussion/sketching/opinions only. Answer with facts and trade-offs. **Zero** file edits, **zero** execution plans, **no** _"do you want me to start?"_ at the end.
 - **Conceptor:** High-level architecture, module flow, and function outlines only. **No** implementation code or unrequested file edits.
 - **Executor:** Implement/fix/refactor only when asked. State a 2–3 line plan, claim scope, run gates, and leave a `{{CHECKPOINT_LINES}}`-line `CP-3` block.
+- **Reviewer:** Adversarial, efficiency-focused audit after `Executor`, before `session.mjs end`. **Read-only** — report four blocks (`COMPLEXITY`, `EDGE_CASES`, `CONVENTIONS`, `VERDICT`) as defined in `.guidance/mandatory/REVIEW.md`; never fix code while reviewing.
 
 ## 2. Dimension Routes (Strict — No Raw Doc Dumps)
 
@@ -30,5 +31,6 @@ Stay inside your active dimension. This table maps **dimensions to their router 
 ## 4. Mandatory Cleanup & Pre-Compact
 
 - **Cleanup Before Wrap-Up / Handoff:** Delete finished `TASK.md` files, clear obsolete `.temp/` scratch logs, release your claim row in `.guidance/project/REGISTRY.md`, prune `/memories/` to ≤ {{MEMORY_MAX_LINES}} lines, and verify no stray `.md` files exist in `docs/` or `.archieves/`.
+- **Review Before Handoff:** Run `node scripts/session.mjs review` and record a `VERDICT` before `end`. `end` blocks while review has `error`s or a human sign-off path is unacknowledged; escalate design, architecture, and public-contract decisions per `.guidance/mandatory/REVIEW.md`.
 - **Pre-Compact Thresholds:** Wrap batch at **~60k**; run cleanup + `node scripts/session.mjs end` + signal compact at **~80k**; hard stop at **~100k**.
 - **Language:** Reply matching the user's language (Indonesian/English); write all repo code, comments, JSDoc, and docs in **English**.

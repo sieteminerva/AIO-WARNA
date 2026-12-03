@@ -7,6 +7,7 @@ Operational contract for agents working in this repository. Keep signal high, av
 - **Discusser:** Answer with facts, trade-offs, and analysis only. Do not edit files, do not build execution plans, and never end with _"do you approve / should I start?"_.
 - **Conceptor:** Sketch architecture, boundaries, data flow, and function outlines only. Do not write full implementation code or touch source files unless asked.
 - **Executor:** Execute only when asked. State a 2–3 line plan first, claim write scope before editing, verify results, and leave a `{{CHECKPOINT_LINES}}`-line `CP-3` block.
+- **Reviewer:** Read-only audit after `Executor`, before `end`. Run `node scripts/session.mjs review`, report the four blocks from `.guidance/mandatory/REVIEW.md`, and never edit code while reviewing.
 
 ## 2. Hard Line & Volume Budgets (Enforced by `node scripts/session.mjs lint`)
 
@@ -47,6 +48,16 @@ Item count limits alone are invalid (e.g., 3 bullets with 200 lines still violat
   4. Prune `/memories/` to ≤ {{MEMORY_MAX_LINES}} lines (pointers + last 3 `CP-3` blocks only).
   5. Report 4 bullets (**Changed**, **Proved**, **Unproved**, **Next Action**) and ask the user to compact or open a new chat.
 - **~100k tokens:** Hard stop; execute handoff immediately without starting new edits.
+
+## 6. Review Gate (Adversarial Audit)
+
+- **When:** after a batch is implemented and the narrowest gate passes, before `node scripts/session.mjs end`.
+- **Read-only:** a `Reviewer` never edits source and never claims a write scope; findings return to the `Executor`.
+- **Facts first:** run `node scripts/session.mjs review --json`; a review without that run is an opinion, not an audit.
+- **Four blocks only** (≤ 15 lines total): `COMPLEXITY`, `MEMORY`, `EDGE_CASES`, `CONVENTIONS`, then `VERDICT` — `APPROVE` · `APPROVE-WITH-NOTES` · `CHANGES-REQUIRED` · `ESCALATE-HUMAN`.
+- **Mapping:** any `error` or failed gate → `CHANGES-REQUIRED`; warnings only → `APPROVE-WITH-NOTES`; an unacknowledged sign-off path → `ESCALATE-HUMAN`.
+- **Human boundary:** visual design, core architecture, and public contract changes (API/exports, CLI flags, `door` JSON, `manifest.json`) are never approved by the agent alone. Record `--verdict` and `--signoff <path>` in `end`.
+- **Blocking:** `end` stays blocked while review has errors or a sign-off path is unacknowledged; `--skip-review` is allowed but must be reported as not proved.
 
 ## Execution & Anti-Loop Locks
 

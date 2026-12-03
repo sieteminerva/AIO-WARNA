@@ -288,6 +288,7 @@ function verify() {
     "warna.manifest.json",
     ".guidance/AGENTS_RULES.md",
     ".guidance/mandatory/ARCHITECTURE.md",
+    ".guidance/mandatory/REVIEW.md",
     ".guidance/project/STATUS.md",
     ".guidance/project/PLAN.md",
     ".guidance/project/REGISTRY.md",
