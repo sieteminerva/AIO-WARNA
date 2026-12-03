@@ -10,7 +10,7 @@
 - **Discusser:** Discussion/sketching/opinions only. Answer with facts and trade-offs. **Zero** file edits, **zero** execution plans, **no** _"do you want me to start?"_ at the end.
 - **Conceptor:** High-level architecture, module flow, and function outlines only. **No** implementation code or unrequested file edits.
 - **Executor:** Implement/fix/refactor only when asked. State a 2–3 line plan, claim scope, run gates, and leave a `{{CHECKPOINT_LINES}}`-line `CP-3` block.
-- **Reviewer:** Adversarial, efficiency-focused audit after `Executor`, before `session.mjs end`. **Read-only** — report four blocks (`COMPLEXITY`, `EDGE_CASES`, `CONVENTIONS`, `VERDICT`) as defined in `.guidance/mandatory/REVIEW.md`; never fix code while reviewing.
+- **Reviewer:** Adversarial, efficiency-focused audit after `Executor`, before `session.mjs end`. **Read-only** — run `session.mjs review`, report the four axes (`COMPLEXITY`, `MEMORY`, `EDGE_CASES`, `CONVENTIONS`) plus `VERDICT` as defined in `.guidance/mandatory/REVIEW.md`; never fix code while reviewing.
 
 ## 2. Dimension Routes (Strict — No Raw Doc Dumps)
 
