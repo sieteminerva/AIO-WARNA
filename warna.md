@@ -24,7 +24,7 @@ When refactoring complex multi-project codebases across long-running sessions, s
 ## Core Pillars
 
 - **Progressive Disclosure (`AGENTS.md` & `.guidance/`):** A hierarchical router system ensuring agents load only the rules and dimension routes relevant to their active scope.
-- **Role-Locked Collaboration (`Discusser` · `Conceptor` · `Executor`):** Prevents agents from jumping into premature execution or asking _"Should I start?"_ during pure brainstorming or high-level sketching.
+- **Role-Locked Collaboration (`Discusser` · `Conceptor` · `Executor` · `Reviewer` · `Orchestrator`):** Prevents agents from jumping into premature execution or asking _"Should I start?"_ during pure brainstorming or high-level sketching; sub-agent delegation runs brief → edit → review.
 - **High-Signal State & TTL Scope Registry (`REGISTRY.md`):** Active write scopes are claimed before editing with a Time-To-Live (TTL) expiry rule, while `STATUS.md` and `PLAN.md` enforce strict line and card budgets to eliminate context rot.
 - **Micro-Scope Mode (1–2 File Fast Path):** Focused edits or impact checks on 1–2 files bypass heavy board ceremony while preserving core safety boundaries and concrete impact analysis.
 - **Atomic Specs & Autopilot Index (`catalogue.json`):** Each component or module maintains a local `README.md`. `scripts/catalogue.mjs` compiles all atomic specs into a single machine-readable `.docs/catalogue.json` without duplicating prose.
@@ -67,7 +67,7 @@ WARNA is scaffolded via `CreateWarna.class.ts (AioWarna)`, which reads `warna.ma
 | Manual clone | `node AIO-WARNA/bin/warna.mjs init .` |
 | aio-kit      | manifest-driven scaffolder            |
 
-Only an explicit allowlist is distributed (`AGENTS.md`, `warna.md`, `warna.manifest.json`, `.guidance/`, `scripts/`); repository tooling (`README.md`, `package.json`, `bin/`, `dev/`, `.gitignore`) never reaches a consumer. `node bin/warna.mjs verify` checks placeholders, manifest validity, and script syntax before distribution.
+Only an explicit allowlist is distributed (`AGENTS.md`, `warna.md`, `warna.manifest.json`, `.guidance/`, `scripts/`, `.github/agents/`); repository tooling (`README.md`, `package.json`, `bin/`, `dev/`, `.gitignore`) never reaches a consumer. `node bin/warna.mjs verify` checks placeholders, manifest validity, and script syntax before distribution.
 
 ## CLI Source Layout (aio-kit)
 
@@ -96,6 +96,8 @@ aio-kit/src/
             ├── scripts/
             │   ├── session.mjs            # Ritual runner (start · cp · end · lint)
             │   └── catalogue.mjs          # Atomic README → catalogue.json compiler
+            ├── .github/
+            │   └── agents/                # VS Code sub-agent definitions (executor · explore · reviewer)
             ├── warna.manifest.json        # Default manifest seed
             └── warna.md                   # Reference guide
 

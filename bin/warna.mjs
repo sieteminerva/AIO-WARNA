@@ -26,7 +26,14 @@ const STAMP = new Date().toISOString().replace(/[:.]/g, "-");
 const BACKUP_DIR = ".guidance/.backup";
 
 /** Template-relative paths that are distributable. Everything else is repo-only. */
-const ALLOW = [/^AGENTS\.md$/, /^warna\.md$/, /^warna\.manifest\.json$/, /^\.guidance\//, /^scripts\//];
+const ALLOW = [
+  /^AGENTS\.md$/,
+  /^warna\.md$/,
+  /^warna\.manifest\.json$/,
+  /^\.guidance\//,
+  /^scripts\//,
+  /^\.github\/agents\//,
+];
 
 /** Template file → manifest `governance` key holding its exact destination. */
 const FILE_ROUTES = { "warna.md": "warnaDoc", "warna.manifest.json": "manifestFile" };
@@ -296,6 +303,9 @@ function verify() {
     "scripts/session.mjs",
     "scripts/lib/review.mjs",
     "scripts/catalogue.mjs",
+    ".github/agents/executor.agent.md",
+    ".github/agents/explore.agent.md",
+    ".github/agents/reviewer.agent.md",
   ];
   for (const rel of required) {
     if (!existsSync(join(ROOT, rel))) issues.push(`missing template file: ${rel}`);

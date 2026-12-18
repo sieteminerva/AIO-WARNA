@@ -65,25 +65,25 @@ No prose paragraphs in chat. Detail belongs in `TASK.md` or the review JSON.
 
 ## Verdict mapping
 
-| Review state | Verdict |
-| ------------ | ------- |
-| `errors > 0`, or a project gate `failed` / `timeout` | `CHANGES-REQUIRED` |
-| only `warnings` | `APPROVE-WITH-NOTES` |
-| `signoff` paths present and not acknowledged | `ESCALATE-HUMAN` |
-| no errors, no warnings, no sign-off | `APPROVE` |
+| Review state                                         | Verdict              |
+| ---------------------------------------------------- | -------------------- |
+| `errors > 0`, or a project gate `failed` / `timeout` | `CHANGES-REQUIRED`   |
+| only `warnings`                                      | `APPROVE-WITH-NOTES` |
+| `signoff` paths present and not acknowledged         | `ESCALATE-HUMAN`     |
+| no errors, no warnings, no sign-off                  | `APPROVE`            |
 
 `session.mjs end --verdict <VERDICT>` records the verdict; `--signoff <path>` acknowledges a human
 sign-off path. `end` stays blocked while errors exist or a sign-off path is unacknowledged.
 
 ## AI reviewer vs human sign-off
 
-| The `Reviewer` may accept | A human must accept |
-| ------------------------- | ------------------- |
-| Mechanical correctness (types, null guards, off-by-one) | Visual design (colour, spacing, motion, hierarchy) |
-| Complexity and memory behaviour | Core architecture (module boundaries, lifecycle, state model) |
-| Testable edge cases | Public contract changes: `exports`/API, CLI flags, `door` JSON schema, `manifest.json` schema |
-| Convention and zone compliance | Data migrations, dependency additions, credential or network permission |
-| Defined security patterns and gate status | Security exceptions (`review.secrets.allow`, `--skip-review`) |
+| The `Reviewer` may accept                               | A human must accept                                                                           |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Mechanical correctness (types, null guards, off-by-one) | Visual design (colour, spacing, motion, hierarchy)                                            |
+| Complexity and memory behaviour                         | Core architecture (module boundaries, lifecycle, state model)                                 |
+| Testable edge cases                                     | Public contract changes: `exports`/API, CLI flags, `door` JSON schema, `manifest.json` schema |
+| Convention and zone compliance                          | Data migrations, dependency additions, credential or network permission                       |
+| Defined security patterns and gate status               | Security exceptions (`review.secrets.allow`, `--skip-review`)                                 |
 
 A human-owned decision is not "approved" because the reviewer agrees with it. It is approved when a
 human says so; the reviewer only records `ESCALATE-HUMAN` and the required path.

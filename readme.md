@@ -48,7 +48,7 @@ or an unacknowledged human sign-off path.
 ## Core pillars
 
 - **Progressive disclosure** — `AGENTS.md` routes to `.guidance/` only for the active scope.
-- **Role lock** — `Discusser` · `Conceptor` · `Executor` (`Reviewer` planned): no premature execution.
+- **Role lock** — `Discusser` · `Conceptor` · `Executor` · `Reviewer` · `Orchestrator`: no premature execution; delegation runs brief → edit → review.
 - **Bounded state** — `STATUS.md`, `PLAN.md`, `TASK.md`, `/memories/` all carry hard line budgets.
 - **TTL scope registry** — write scope claimed before the first edit, released on handoff.
 - **Atomic specs** — one `README.md` per module, compiled to `.docs/catalogue.json`.
@@ -81,6 +81,8 @@ AGENTS.md                 # Root router: roles, dimensions, zone locks, cleanup
     PLAN.md               # Bounded active queue
     REGISTRY.md           # Live write-scope claim board
     README.md             # Read-only project flow map
+.github/
+  agents/                 # VS Code sub-agent definitions (executor · explore · reviewer)
 scripts/
   session.mjs             # Ritual runner
   catalogue.mjs           # Atomic README -> catalogue.json compiler

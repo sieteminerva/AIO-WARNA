@@ -9,6 +9,19 @@ Operational contract for agents working in this repository. Keep signal high, av
 - **Executor:** Execute only when asked. State a 2–3 line plan first, claim write scope before editing, verify results, and leave a `{{CHECKPOINT_LINES}}`-line `CP-3` block.
 - **Reviewer:** Read-only audit after `Executor`, before `end`. Run `node scripts/session.mjs review`, report the four blocks from `.guidance/mandatory/REVIEW.md`, and never edit code while reviewing.
 
+## 1b. Delegation (Orchestrator → Executor Sub-Agent)
+
+The main agent stays **Discusser/Conceptor** and owns direction; a sub-agent is the **Executor**. The handoff artifact is a `TASK.md` brief (≤ {{TASK_MAX_LINES}} lines, deleted when done), never prose in chat.
+
+- **Delegate when:** the task needs reading > ~3 files or large/generated trees, or parallel independent work. **Do not delegate:** micro-scope (1–2 file) edits the main agent already holds.
+- **Brief (`TASK.md`) states:** goal · write scope (exact files/symbols) · out-of-scope · acceptance criteria · gate command · "report diff + gate output only".
+- **Sub-agent duties:** claim its row in `.guidance/project/REGISTRY.md`, read ONLY the brief + listed files, edit only inside scope, run the narrow gate, return a 3-line `CP-3` + evidence. No architecture or public-contract change without human sign-off.
+- **Main-agent duties:** do not re-read the sub-agent's files; audit the diff, run the gate, apply the Review Gate (§6). A failed gate returns to the Executor, never silently patched.
+- **Straight mode (short-context Executor):** the Orchestrator does ALL reading and claims the `REGISTRY.md` row; `TASK.md` is self-contained with exact paths, verbatim `old`/`new` edit blocks, and the gate command. The Executor does not read or search — it applies the blocks, runs the gate, returns `CP-3`. A non-matching block stops the run and is reported, never explored.
+  Brief shape: `## Scope` (paths) · `## Edits` (`path` + fenced `old`/`new`) · `## Gate` · `## Done when`.
+- **Tool-agnostic:** if the platform exposes a sub-agent spawn tool, the Orchestrator calls it; otherwise the human spawns the sub-agent and points it at `TASK.md`.
+- **Harness note (VS Code Copilot):** sub-agent definitions live in `.github/agents/*.agent.md`; model preference is set in their frontmatter (`model`), not in `.guidance`.
+
 ## 2. Hard Line & Volume Budgets (Enforced by `node scripts/session.mjs lint`)
 
 Item count limits alone are invalid (e.g., 3 bullets with 200 lines still violate budgets).

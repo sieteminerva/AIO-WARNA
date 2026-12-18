@@ -419,7 +419,11 @@ function start(f) {
       `${setup.status} — WARNA is not fully integrated into this codebase${setup.project ? ` (${setup.project})` : ""}`,
     );
     say("  Tell the user: session.mjs, catalogue.mjs and the manifest may not match the real folders yet.");
-    say(dim(`  Align them, then set "setup": { "status": "integrated" } in ${manifest.governance?.manifestFile ?? ".guidance/manifest.json"}.`));
+    say(
+      dim(
+        `  Align them, then set "setup": { "status": "integrated" } in ${manifest.governance?.manifestFile ?? ".guidance/manifest.json"}.`,
+      ),
+    );
   } else {
     say(bold("\nSETUP   "), "integrated");
   }

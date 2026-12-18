@@ -11,6 +11,7 @@
 - **Conceptor:** High-level architecture, module flow, and function outlines only. **No** implementation code or unrequested file edits.
 - **Executor:** Implement/fix/refactor only when asked. State a 2–3 line plan, claim scope, run gates, and leave a `{{CHECKPOINT_LINES}}`-line `CP-3` block.
 - **Reviewer:** Adversarial, efficiency-focused audit after `Executor`, before `session.mjs end`. **Read-only** — run `session.mjs review`, report the four axes (`COMPLEXITY`, `MEMORY`, `EDGE_CASES`, `CONVENTIONS`) plus `VERDICT` as defined in `.guidance/mandatory/REVIEW.md`; never fix code while reviewing.
+- **Orchestrator (delegation):** when reading cost is high, the main agent stays Discusser/Conceptor and delegates execution to an **Executor** sub-agent via a `TASK.md` brief; the sub-agent works only inside that brief (`.guidance/AGENTS_RULES.md` §1b).
 
 ## 2. Dimension Routes (Strict — No Raw Doc Dumps)
 
