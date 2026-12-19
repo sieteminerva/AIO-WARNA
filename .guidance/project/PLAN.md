@@ -1,17 +1,18 @@
-# Project Plan & Queue (Max {{PLAN_MAX_LINES}} Lines)
+# Project Plan & Queue (Max 60 Lines)
 
 > **Rule:** Anchor for stages and queue. Update only when promoting tasks, changing status, or shifting stages.
 
 ## Stages
 
-1. <Stage 1 — short label & outcome>
-2. <Stage 2 — short label & outcome>
-3. <Stage 3 — short label & outcome>
+1. WARNA integration — repo aligned, manifest + tokens live
+2. Core CLI JSON contracts — `lint`/`cp`/`end` emit `--json`
+3. VS Code extension MVP — `ext/` footprint, views, badge, commands
 
-## Active (Max {{PLAN_MAX_ACTIVE}} Items, ≤ {{PLAN_MAX_ITEM_LINES}} Lines Each)
+## Active (Max 3 Items, ≤ 2 Lines Each)
 
-- [ ] `<id>` <concise task> → `<target or TASK.md>`
+- [x] `ext-mvp` scaffold `ext/` (footprint + `integrate`, 3 views, status bar/badge, watcher) → `ext/`
 
 ## Next
 
-- [ ] `<id>` <concise next task> → `<target>`
+- [ ] `ext-proof` run Extension Development Host, verify tree/status/badge/watcher + `integrate` → `ext/README.md`
+- [ ] `warna-json` add `--json` to `lint`, `cp`, `end` in `scripts/session.mjs` → `scripts/session.mjs`

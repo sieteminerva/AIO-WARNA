@@ -46,7 +46,7 @@ list boundaries. State what was run or read; "looks fine" is not a result.
 ### CONVENTIONS
 
 - Short names (repo preference), no dash-case CSS selectors, nested CSS where possible.
-- Read-only zones untouched (`docs/`, `.archieves/`); no new `.md` in `docs/`.
+- Read-only zones untouched (`docs/`, `.archives/`); no new `.md` in `docs/`.
 - `TASK.md` deleted when finished; claim row released; line budgets respected.
 - Repo artifacts in English; chat language matches the user.
 

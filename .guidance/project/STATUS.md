@@ -1,21 +1,16 @@
-# Session Logbook (Max {{STATUS_MAX_LINES}} Lines)
+# Session Logbook (Max 45 Lines)
 
-> **Rule:** Max {{STATUS_MAX_CARDS}} cards, ≤ {{STATUS_MAX_CARD_LINES}} lines/card + 1 pointer. Report cards first; open linked `TASK.md` only after user picks.
+> **Rule:** Max 3 cards, ≤ 4 lines/card + 1 pointer. Report cards first; open linked `TASK.md` only after user picks.
 
-### 1. WARNA setup — pending
+### 1. WARNA setup — done
 
-WARNA is scaffolded but not yet aligned to this codebase: check `scripts/session.mjs`, `scripts/catalogue.mjs`, and `.guidance/manifest.json` against the real folders, tell the user what does not fit, then set `setup.status` to `integrated`.
+Repo aligned to WARNA: `.guidance/manifest.json` has `setup.status: integrated`, dimensions incl. `Agents`, readOnlyZones `docs` + `.archives`, tokens rendered, `.archieves` renamed to `.archives`.
 → `.guidance/manifest.json`
 
-### 2. <Card title> — <active|next|blocked>
+### 2. VS Code extension — active
 
-<Concise factual state + what is proven + exact next step.>
-→ `<path/to/file>`
-
-### 3. <Card title> — <active|next|blocked>
-
-<Concise factual state + what is proven + exact next step.>
-→ `<path/to/file>`
+`ext/` MVP written (zero-dependency CommonJS): `core.js` (footprint/manifest/parsers/CLI), `views.js`, `commands.js`, `extension.js`. Node gates pass; runtime proof needs Extension Development Host (manual).
+→ `ext/README.md`
 
 ## Map
 
@@ -24,4 +19,4 @@ WARNA is scaffolded but not yet aligned to this codebase: check `scripts/session
 | Project outline & flow | `.guidance/project/README.md`   |
 | Plan & queue           | `.guidance/project/PLAN.md`     |
 | Claims & edit rules    | `.guidance/project/REGISTRY.md` |
-| Agent rules            | `.guidance/AGENT_RULES.md`      |
+| Agent rules            | `.guidance/AGENTS_RULES.md`     |

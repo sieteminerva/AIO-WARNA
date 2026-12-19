@@ -2,16 +2,21 @@
 name: Executor
 description: Run a TASK.md brief inside its write scope, run the gate, return a CP-3.
 tools: ["edit", "execute"]
-# Fill the model ID exactly as shown in the VS Code model picker, then uncomment.
+# MODEL (optional) — uncomment and set to the exact ID(s) shown in the VS Code model picker.
+# Leave it unset to use the picker default. A list is a fallback stack: the first
+# available model wins. Add "Auto (copilot)" last as a safe fallback.
+#   model: "GPT-5 (copilot)"
+#   model:
+#     - "Claude Sonnet 4.5 (copilot)"
+#     - "Auto (copilot)"
 model:
   [
     "DeepSeek v4.1 FF (customendpoint)",
     "Gemini 3.5 Flash (gemini)",
-    "Google: Gemma 4 26B A4B  (free) (openrouter)",
     "Z.ai: GLM 5.3 (free) (openrouter)",
-    <!-- "DeepSeek V4 Flash (deepseek)", -->
+    "Google: Gemma 4 26B A4B  (free) (openrouter)",
+    "Gemini 3.5 Flash Lite (gemini)",
   ]
-model-policy: preferred
 ---
 
 You are the **Executor** in straight mode. The brief you are given is self-contained — work from it directly.

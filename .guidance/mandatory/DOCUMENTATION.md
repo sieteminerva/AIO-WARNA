@@ -9,7 +9,7 @@
 
 - **NEVER** create new `.md` files in `docs/` when asked to record, log, or document work.
 - Write directly to the matching target:
-  - Session progress / return point → `.guidance/project/STATUS.md` (≤ {{STATUS_MAX_LINES}} lines)
-  - Queue / stage change → `.guidance/project/PLAN.md` (≤ {{PLAN_MAX_LINES}} lines)
-  - Single-pass task context → local `TASK.md` (≤ {{TASK_MAX_LINES}} lines; **delete** when finished)
-- **NEVER** mirror `STATUS.md`, `PLAN.md`, or repo rules into `/memories/` (keep `/memories/` ≤ {{MEMORY_MAX_LINES}} lines, pointer & `CP-3` only).
+  - Session progress / return point → `.guidance/project/STATUS.md` (≤ 45 lines)
+  - Queue / stage change → `.guidance/project/PLAN.md` (≤ 60 lines)
+  - Single-pass task context → local `TASK.md` (≤ 50 lines; **delete** when finished)
+- **NEVER** mirror `STATUS.md`, `PLAN.md`, or repo rules into `/memories/` (keep `/memories/` ≤ 12 lines, pointer & `CP-3` only).

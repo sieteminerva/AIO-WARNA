@@ -6,12 +6,12 @@ Operational contract for agents working in this repository. Keep signal high, av
 
 - **Discusser:** Answer with facts, trade-offs, and analysis only. Do not edit files, do not build execution plans, and never end with _"do you approve / should I start?"_.
 - **Conceptor:** Sketch architecture, boundaries, data flow, and function outlines only. Do not write full implementation code or touch source files unless asked.
-- **Executor:** Execute only when asked. State a 2–3 line plan first, claim write scope before editing, verify results, and leave a `{{CHECKPOINT_LINES}}`-line `CP-3` block.
+- **Executor:** Execute only when asked. State a 2–3 line plan first, claim write scope before editing, verify results, and leave a `3`-line `CP-3` block.
 - **Reviewer:** Read-only audit after `Executor`, before `end`. Run `node scripts/session.mjs review`, report the four blocks from `.guidance/mandatory/REVIEW.md`, and never edit code while reviewing.
 
 ## 1b. Delegation (Orchestrator → Executor Sub-Agent)
 
-The main agent stays **Discusser/Conceptor** and owns direction; a sub-agent is the **Executor**. The handoff artifact is a `TASK.md` brief (≤ {{TASK_MAX_LINES}} lines, deleted when done), never prose in chat.
+The main agent stays **Discusser/Conceptor** and owns direction; a sub-agent is the **Executor**. The handoff artifact is a `TASK.md` brief (≤ 50 lines, deleted when done), never prose in chat.
 
 - **Delegate when:** the task needs reading > ~3 files or large/generated trees, or parallel independent work. **Do not delegate:** micro-scope (1–2 file) edits the main agent already holds.
 - **Brief (`TASK.md`) states:** goal · write scope (exact files/symbols) · out-of-scope · acceptance criteria · gate command · "report diff + gate output only".
@@ -26,13 +26,13 @@ The main agent stays **Discusser/Conceptor** and owns direction; a sub-agent is 
 
 Item count limits alone are invalid (e.g., 3 bullets with 200 lines still violate budgets).
 
-| Target                        | Max Lines                | Cap Rule                                                                           |
-| ----------------------------- | ------------------------ | ---------------------------------------------------------------------------------- |
-| `.guidance/project/STATUS.md` | **{{STATUS_MAX_LINES}}** | Max {{STATUS_MAX_CARDS}} cards; ≤ {{STATUS_MAX_CARD_LINES}} lines/card + 1 pointer |
-| `.guidance/project/PLAN.md`   | **{{PLAN_MAX_LINES}}**   | Max {{PLAN_MAX_ACTIVE}} `## Active` items; ≤ {{PLAN_MAX_ITEM_LINES}} lines/item    |
-| `TASK.md` (module/project)    | **{{TASK_MAX_LINES}}**   | README-style single-pass spec; **delete** when finished                            |
-| `/memories/*`                 | **{{MEMORY_MAX_LINES}}** | Pointers + ≤ 3 `CP-3` blocks only; never copy `STATUS.md` or rules                 |
-| `CP-3` checkpoint             | **{{CHECKPOINT_LINES}}** | Strictly `CHANGED →`, `PROVED →`, `NEXT →` (never a 4th line)                      |
+| Target                        | Max Lines | Cap Rule                                                           |
+| ----------------------------- | --------- | ------------------------------------------------------------------ |
+| `.guidance/project/STATUS.md` | **45**    | Max 3 cards; ≤ 4 lines/card + 1 pointer                            |
+| `.guidance/project/PLAN.md`   | **60**    | Max 3 `## Active` items; ≤ 2 lines/item                            |
+| `TASK.md` (module/project)    | **50**    | README-style single-pass spec; **delete** when finished            |
+| `/memories/*`                 | **12**    | Pointers + ≤ 3 `CP-3` blocks only; never copy `STATUS.md` or rules |
+| `CP-3` checkpoint             | **3**     | Strictly `CHANGED →`, `PROVED →`, `NEXT →` (never a 4th line)      |
 
 ## 3. Reads, Direct Note Targets & Zone Locks
 
@@ -43,11 +43,11 @@ Item count limits alone are invalid (e.g., 3 bullets with 200 lines still violat
   - Queue / stage status → `.guidance/project/PLAN.md`
   - Active write scope → `.guidance/project/REGISTRY.md`
   - Active case context → local `TASK.md`
-- **Forbidden note dumps:** Never create new `.md` files in `docs/` when asked to record/document, never treat `.archieves/` as active source, and never use `.temp/` as permanent storage.
+- **Forbidden note dumps:** Never create new `.md` files in `docs/` when asked to record/document, never treat `.archives/` as active source, and never use `.temp/` as permanent storage.
 
 ## 4. Claim Board, Gates, Commits & Proof
 
-- **Claims:** Claim your write scope in `.guidance/project/REGISTRY.md` before the first edit. Overlapping a live scope is a **stop-and-ask** (never silently overwrite). Stale claims past `{{BOARD_TTL}}` with idle `git status --short` may be reclaimed.
+- **Claims:** Claim your write scope in `.guidance/project/REGISTRY.md` before the first edit. Overlapping a live scope is a **stop-and-ask** (never silently overwrite). Stale claims past `24h` with idle `git status --short` may be reclaimed.
 - **Gates & proof:** Run only the narrowest relevant verification gate for what changed (or state `md-only` for markdown-only changes). State concrete measured proof for output/behavior changes—never rely on _"looks right"_ or stale gate runs.
 - **Commits:** Commit batches using `git commit -F <msg-file>` with `<type>(<scope>): <summary>` and concise `finding → fix → evidence` bullets so history survives context compaction.
 
@@ -58,7 +58,7 @@ Item count limits alone are invalid (e.g., 3 bullets with 200 lines still violat
   1. Run `node scripts/session.mjs end` and clean obsolete `.temp/` logs or finished `TASK.md` files.
   2. Commit completed work via `git commit -F <msg-file>`.
   3. Update `TASK.md` (`Next:` with file + symbol) and `.guidance/project/STATUS.md` with links valid in the commit, then release your claim row in `.guidance/project/REGISTRY.md`.
-  4. Prune `/memories/` to ≤ {{MEMORY_MAX_LINES}} lines (pointers + last 3 `CP-3` blocks only).
+  4. Prune `/memories/` to ≤ 12 lines (pointers + last 3 `CP-3` blocks only).
   5. Report 4 bullets (**Changed**, **Proved**, **Unproved**, **Next Action**) and ask the user to compact or open a new chat.
 - **~100k tokens:** Hard stop; execute handoff immediately without starting new edits.
 

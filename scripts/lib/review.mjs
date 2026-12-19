@@ -34,7 +34,7 @@ export const DEFAULT_REVIEW = {
     ".temp/**",
     ".guidance/.backup/**",
     "docs/**",
-    ".archieves/**",
+    ".archives/**",
     "**/*.lock",
     "**/*.min.*",
   ],
@@ -336,7 +336,7 @@ const countLines = (value) => (value ? value.split(/\r?\n/).length : 0);
 export function evaluate({ root, manifest = {}, sh, read, flags = {} }) {
   const config = reviewConfig(manifest);
   const governance = manifest.governance ?? {};
-  const readOnly = governance.readOnlyZones ?? ["docs", ".archieves"];
+  const readOnly = governance.readOnlyZones ?? ["docs", ".archives"];
   const ephemeral = governance.ephemeralZones ?? [".temp"];
   const diff = config.diff;
 

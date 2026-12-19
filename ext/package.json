@@ -1,0 +1,161 @@
+{
+  "name": "aio-warna-ext",
+  "displayName": "AIO-WARNA",
+  "description": "WARNA harness sidebar: governance health, live tasks, write-scope claims, CLI rituals.",
+  "version": "0.1.0",
+  "publisher": "sieteminerva",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "main": "./src/extension.js",
+  "categories": [
+    "Other"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "aioWarna",
+          "title": "AIO-WARNA",
+          "icon": "media/warna.svg"
+        }
+      ]
+    },
+    "views": {
+      "aioWarna": [
+        {
+          "id": "aioWarna.rules",
+          "name": "Rules & Governance",
+          "when": "aioWarna.footprint == ready"
+        },
+        {
+          "id": "aioWarna.tasks",
+          "name": "Tasks",
+          "when": "aioWarna.footprint == ready"
+        },
+        {
+          "id": "aioWarna.claims",
+          "name": "Claims",
+          "when": "aioWarna.footprint == ready"
+        },
+        {
+          "id": "aioWarna.commands",
+          "name": "Commands"
+        },
+        {
+          "id": "aioWarna.setup",
+          "name": "Setup",
+          "when": "aioWarna.footprint != ready"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "aioWarna.start",
+        "title": "Start",
+        "category": "WARNA",
+        "icon": "$(play)"
+      },
+      {
+        "command": "aioWarna.cp",
+        "title": "Checkpoint (CP-3)",
+        "category": "WARNA",
+        "icon": "$(debug-step-over)"
+      },
+      {
+        "command": "aioWarna.lint",
+        "title": "Lint",
+        "category": "WARNA",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "aioWarna.review",
+        "title": "Review",
+        "category": "WARNA",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "aioWarna.end",
+        "title": "End (handoff)",
+        "category": "WARNA",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "aioWarna.refresh",
+        "title": "Refresh",
+        "category": "WARNA",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "aioWarna.integrate",
+        "title": "Integrate WARNA",
+        "category": "WARNA",
+        "icon": "$(add)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "aioWarna.start",
+          "when": "view == aioWarna.tasks",
+          "group": "navigation@1"
+        },
+        {
+          "command": "aioWarna.lint",
+          "when": "view == aioWarna.rules",
+          "group": "navigation@1"
+        },
+        {
+          "command": "aioWarna.review",
+          "when": "view == aioWarna.rules",
+          "group": "navigation@2"
+        },
+        {
+          "command": "aioWarna.refresh",
+          "when": "view == aioWarna.rules || view == aioWarna.tasks || view == aioWarna.claims || view == aioWarna.commands || view == aioWarna.setup",
+          "group": "navigation@9"
+        },
+        {
+          "command": "aioWarna.integrate",
+          "when": "view == aioWarna.setup",
+          "group": "navigation@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "aioWarna.refresh"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AIO-WARNA",
+      "properties": {
+        "aioWarna.autoWatch": {
+          "type": "boolean",
+          "default": true,
+          "description": "Watch .guidance/**, AGENTS.md, and warna.manifest.json to refresh views and badges."
+        },
+        "aioWarna.strictReviewGate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Block the End ritual from the UI while review reports errors or warnings."
+        },
+        "aioWarna.defaultWorkerModels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Ordered model IDs copied into a scaffolded Executor agent's frontmatter (optional; empty = leave unset)."
+        },
+        "aioWarna.installerPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to bin/warna.mjs used by Integrate. Empty = auto-detect (sibling repo, then node_modules/aio-warna)."
+        }
+      }
+    }
+  }
+}

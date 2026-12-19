@@ -29,7 +29,7 @@ const DEFAULT_MANIFEST = {
     projectDir: ".guidance/project",
     boardFile: ".guidance/project/REGISTRY.md",
     readmeDoc: ".guidance/project/README.md",
-    readOnlyZones: ["docs", ".archieves"],
+    readOnlyZones: ["docs", ".archives"],
     ephemeralZones: [".temp"],
     boardTtl: "24h",
     limits: {
@@ -116,7 +116,7 @@ const STATUS = join(PROJECT_DIR, "STATUS.md").replace(/\\/g, "/");
 const PLAN = join(PROJECT_DIR, "PLAN.md").replace(/\\/g, "/");
 const README_DOC = (manifest.governance.readmeDoc || join(PROJECT_DIR, "README.md")).replace(/\\/g, "/");
 const BOARD = (manifest.governance.boardFile || join(PROJECT_DIR, "REGISTRY.md")).replace(/\\/g, "/");
-const READ_ONLY_ZONES = manifest.governance.readOnlyZones || ["docs", ".archieves"];
+const READ_ONLY_ZONES = manifest.governance.readOnlyZones || ["docs", ".archives"];
 const DIMENSION_NAMES = manifest.dimensions.map((d) => d.name);
 
 const USAGE = `

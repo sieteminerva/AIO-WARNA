@@ -67,7 +67,7 @@ WARNA is scaffolded via `CreateWarna.class.ts (AioWarna)`, which reads `warna.ma
 | Manual clone | `node AIO-WARNA/bin/warna.mjs init .` |
 | aio-kit      | manifest-driven scaffolder            |
 
-Only an explicit allowlist is distributed (`AGENTS.md`, `warna.md`, `warna.manifest.json`, `.guidance/`, `scripts/`, `.github/agents/`); repository tooling (`README.md`, `package.json`, `bin/`, `dev/`, `.gitignore`) never reaches a consumer. `node bin/warna.mjs verify` checks placeholders, manifest validity, and script syntax before distribution.
+Only `template/` is distributed (its contents: `AGENTS.md`, `warna.md`, `warna.manifest.json`, `.guidance/`, `scripts/`, `.github/agents/`). Repository tooling (`README.md`, `package.json`, `bin/`, `dev/`, `ext/`, `.gitignore`, `.archives/`) lives outside it and never reaches a consumer. The repository root is itself a live WARNA workspace (dogfood) whose `scripts/` and `.github/agents/` must stay identical to `template/`; `node bin/warna.mjs verify` checks placeholders, manifest validity, script syntax, and that drift.
 
 ## CLI Source Layout (aio-kit)
 
@@ -125,7 +125,7 @@ When initialized inside a consumer repository (`AioWarna.init`), templates are m
   │   └── catalogue.mjs                      # Manifest-driven catalogue compiler
   ├── .docs/                                 # Compiled machine-readable indexes (e.g., catalogue.json)
   ├── .temp/                                 # Ephemeral scratch/script logs
-  ├── .archieves/                            # Read-only historical archive
+  ├── .archives/                            # Read-only historical archive
   └── docs/                                  # Read-only curated documentation
 ```
 
@@ -144,7 +144,7 @@ All scripts are zero-dependency Node.js ES modules driven by `.guidance/manifest
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `node scripts/session.mjs start`     | **STEP 0:** Inspects git status, recent commits, `STATUS.md` cards, live claims in `REGISTRY.md`, and budget warnings.                                                                                                                                                   |
 | `node scripts/session.mjs cp`        | **Checkpoint (`CP-3`):** Generates a strict 3-line pointer block (`CHANGED`, `PROVED`, `NEXT`) for session memory.                                                                                                                                                       |
-| `node scripts/session.mjs lint`      | **Budget & Zone Gate:** Validates line limits on `STATUS.md`, `PLAN.md`, and `TASK.md`, and checks for unauthorized edits in `docs/` or `.archieves/`.                                                                                                                   |
+| `node scripts/session.mjs lint`      | **Budget & Zone Gate:** Validates line limits on `STATUS.md`, `PLAN.md`, and `TASK.md`, and checks for unauthorized edits in `docs/` or `.archives/`.                                                                                                                    |
 | `node scripts/session.mjs review`    | **Static Review Gate:** Diffs the changed files, reports churn/bloat, universal hygiene and security patterns, boundary and read-only zone violations, and project gate status. `--json` emits one `door: "review"` document; project gates run only with `--run-gates`. |
 | `node scripts/session.mjs end`       | **Pre-Compact Handoff:** Guides cleanup, commit verification, claim release, and structured handoff reporting (~60k / ~80k / ~100k token thresholds).                                                                                                                    |
 | `node scripts/catalogue.mjs`         | **Dry Run:** Scans component/module `README.md` files and reports bundle size and drift status.                                                                                                                                                                          |
@@ -161,4 +161,4 @@ All scripts are zero-dependency Node.js ES modules driven by `.guidance/manifest
 | `TASK.md` (local dimension)     | **Ephemeral Spec**    | Single-pass task context; **must be deleted** upon completion.         |
 | `.docs/`                        | **Generated Output**  | Machine-readable indexes compiled by scripts (e.g., `catalogue.json`). |
 | `.temp/`                        | **Ephemeral Scratch** | Temporary logs and script outputs; purge during cleanup.               |
-| `docs/` & `.archieves/`         | **STRICT READ-ONLY**  | Never dump session notes, logs, or unrequested `.md` files here.       |
+| `docs/` & `.archives/`          | **STRICT READ-ONLY**  | Never dump session notes, logs, or unrequested `.md` files here.       |

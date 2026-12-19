@@ -1,21 +1,26 @@
-# {{PROJECT_NAME}} — Project Outline & Technical Flow
+# AIO-WARNA — Project Outline & Technical Flow
 
 > **Rule:** READ-ONLY for agents unless explicitly instructed. Gives big-picture context without reading raw source files.
 
 ## Objective
 
-- **Goal:** <1 sentence stating the main target of this codebase>
-- **Scope:** <main modules/projects covered>
+- **Goal:** Distribute and run the WARNA harness — a zero-dependency SDD and multi-agent workflow (rules, budgets, rituals, sub-agent definitions) for any workspace.
+- **Scope:** Template (`AGENTS.md`, `.guidance/`, `scripts/`), installer CLI (`bin/warna.mjs`), sub-agent definitions (`.github/agents/`), VS Code extension (`ext/`, planned).
 
 ## How Objective Is Achieved (Technical Flow)
 
-- **Entry:** <how input/commands/requests enter>
-- **Core Flow:** <how data/state moves across modules and contracts>
-- **Output:** <final artifact, UI, or response produced>
-- **Key Guardrails:** <1–2 critical invariants agents must respect>
+- **Entry:** `npx aio-warna init` or `node bin/warna.mjs init`; per-session rituals via `node scripts/session.mjs start|cp|lint|review|end`.
+- **Core Flow:** `.guidance/manifest.json` (fallback `warna.manifest.json`) drives limits, dimensions, and zones; `session.mjs` reads state files and prints checkpoints; `catalogue.mjs` compiles per-module READMEs into `.docs/catalogue.json`.
+- **Output:** A consumer workspace with rendered governance files plus CLI rituals; bounded state lives in `.guidance/project/*`.
+- **Key Guardrails:** Only the allowlist in `bin/warna.mjs` is distributed; `docs/` and `.archives/` are read-only; line budgets from manifest limits are enforced by `lint`.
 
 ## Module Outline
 
-| Module / Area | Role         | Entry / Key File |
-| ------------- | ------------ | ---------------- |
-| `<module-a>`  | <short role> | `<path/entry>`   |
+| Module / Area   | Role                             | Entry / Key File                      |
+| --------------- | -------------------------------- | ------------------------------------- |
+| Installer CLI   | Scaffold template to target      | `bin/warna.mjs`                       |
+| Session rituals | start / cp / lint / review / end | `scripts/session.mjs`                 |
+| Catalogue       | Compile README index             | `scripts/catalogue.mjs`               |
+| Review engine   | Static audit rules               | `scripts/lib/review.mjs`              |
+| Sub-agents      | VS Code custom agents            | `.github/agents/*.agent.md`           |
+| Templates       | Distributed harness files        | `AGENTS.md`, `.guidance/`, `scripts/` |

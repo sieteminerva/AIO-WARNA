@@ -2,10 +2,10 @@
 /**
  * WARNA — STANDALONE INSTALLER / CLI
  *
- * Scaffolds this repository's WARNA template into any project without aio-kit. The template is
- * the repository root, but only an explicit allowlist is distributed — repo-only files
- * (`README.md`, `package.json`, `bin/`, `dev/`, `.gitignore`, `.clinerules.md`, ...) are never
- * copied. That keeps the repo runnable while staying a single source of truth.
+ * Scaffolds this repository's WARNA template into any project without aio-kit. The distributable
+ * template lives under `template/` — repo-only files (`README.md`, `package.json`, `bin/`, `dev/`,
+ * `ext/`, `.gitignore`, `.archives/`, ...) never enter it, so the repo can dogfood WARNA at its root
+ * while staying a single source of truth.
  *
  * Usage:
  *   npx aio-warna init [target] [--name <project>] [--force] [--dry] [--json]
@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
+const TEMPLATE = join(ROOT, "template");
 const STAMP = new Date().toISOString().replace(/[:.]/g, "-");
 const BACKUP_DIR = ".guidance/.backup";
 
@@ -76,12 +77,12 @@ const readJson = (path, fallback) => {
 };
 const isDir = (path) => existsSync(path) && statSync(path).isDirectory();
 
-/** Every allowlisted template file, repo-relative, using forward slashes. */
-function collect(dir = ROOT, out = []) {
+/** Every allowlisted template file, template-relative, using forward slashes. */
+function collect(dir = TEMPLATE, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.name === "node_modules" || entry.name === ".git") continue;
     const full = join(dir, entry.name);
-    const rel = relative(ROOT, full).replace(/\\/g, "/");
+    const rel = relative(TEMPLATE, full).replace(/\\/g, "/");
     if (entry.isDirectory()) collect(full, out);
     else if (ALLOW.some((pattern) => pattern.test(rel))) out.push(rel);
   }
@@ -144,7 +145,7 @@ function detect(target) {
 
 /** Loads the target manifest (or the template seed) and resolves the project name. */
 function loadManifest(target, name) {
-  const defaults = readJson(join(ROOT, "warna.manifest.json"), {});
+  const defaults = readJson(join(TEMPLATE, "warna.manifest.json"), {});
   const manifestRel = defaults.governance?.manifestFile ?? ".guidance/manifest.json";
   const existing = readJson(join(target, manifestRel), null);
   const legacy = readJson(join(target, "warna.manifest.json"), null);
@@ -231,7 +232,7 @@ function init(target, options) {
       }
     }
 
-    const content = inject(read(join(ROOT, rel)), map);
+    const content = inject(read(join(TEMPLATE, rel)), map);
     plan.push({ rel, outRel, content });
   }
 
@@ -308,10 +309,21 @@ function verify() {
     ".github/agents/reviewer.agent.md",
   ];
   for (const rel of required) {
-    if (!existsSync(join(ROOT, rel))) issues.push(`missing template file: ${rel}`);
+    if (!existsSync(join(TEMPLATE, rel))) issues.push(`missing template file: template/${rel}`);
   }
 
-  const manifest = readJson(join(ROOT, "warna.manifest.json"), null);
+  // The repo root dogfoods WARNA: its scripts must stay identical to the template copies.
+  // `.github/agents/*` is intentionally excluded — a consumer/repo may pin its own model stacks.
+  const mirrored = ["scripts/session.mjs", "scripts/catalogue.mjs", "scripts/lib/review.mjs"];
+  for (const rel of mirrored) {
+    const copy = join(ROOT, rel);
+    const seed = join(TEMPLATE, rel);
+    if (existsSync(copy) && existsSync(seed) && read(copy) !== read(seed)) {
+      issues.push(`${rel}: drift from template/${rel}`);
+    }
+  }
+
+  const manifest = readJson(join(TEMPLATE, "warna.manifest.json"), null);
   if (!manifest) issues.push("warna.manifest.json is not valid JSON");
   else if (!manifest.governance) issues.push("warna.manifest.json has no governance block");
 
@@ -319,7 +331,7 @@ function verify() {
   for (const rel of collect()) {
     if (!rel.endsWith(".md")) continue;
     // Prose may legitimately show `{{TOKEN}}` as an example; only scan renderable text.
-    const content = read(join(ROOT, rel))
+    const content = read(join(TEMPLATE, rel))
       .replace(/```[\s\S]*?```/g, "")
       .replace(/`[^`\n]*`/g, "");
     for (const found of content.matchAll(/\{\{[A-Z0-9_]+\}\}/g)) {
@@ -330,7 +342,7 @@ function verify() {
   const scripts = collect().filter((rel) => rel.endsWith(".mjs"));
   for (const rel of scripts) {
     try {
-      execFileSync(process.execPath, ["--check", join(ROOT, rel)], { stdio: "ignore" });
+      execFileSync(process.execPath, ["--check", join(TEMPLATE, rel)], { stdio: "ignore" });
     } catch {
       issues.push(`${rel}: fails node --check`);
     }

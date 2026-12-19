@@ -9,7 +9,7 @@ Build systems from the root of the problem. Prefer understandable foundations, e
 - Keep lower layers or core contracts free of coupling to concrete feature/app implementations.
 - Keep module-specific logic and contracts scoped to their own dimension/folder (`README.md` + `TASK.md`) instead of crossing boundaries.
 - Use explicit entry points and exports rather than deep internal coupling.
-- Respect read-only zones (`docs/`, `.archieves/`) and ephemeral automation zones (`.temp/`).
+- Respect read-only zones (`docs/`, `.archives/`) and ephemeral automation zones (`.temp/`).
 
 ## State & Lifecycle
 

@@ -71,22 +71,24 @@ All scripts are dependency-free ES modules driven by `.guidance/manifest.json`:
 ## Layout
 
 ```txt
-AGENTS.md                 # Root router: roles, dimensions, zone locks, cleanup
-.guidance/
-  AGENTS_RULES.md         # Operational contract (budgets, claims, handoff)
-  manifest.json           # Project manifest (limits, dimensions, zones)
-  mandatory/              # Baseline engineering conventions
-  project/
-    STATUS.md             # Bounded session logbook
-    PLAN.md               # Bounded active queue
-    REGISTRY.md           # Live write-scope claim board
-    README.md             # Read-only project flow map
-.github/
-  agents/                 # VS Code sub-agent definitions (executor · explore · reviewer)
-scripts/
-  session.mjs             # Ritual runner
-  catalogue.mjs           # Atomic README -> catalogue.json compiler
-warna.manifest.json       # Default manifest seed
+template/                 # Distributable template — the only thing `init` copies
+  AGENTS.md               # Root router: roles, dimensions, zone locks, cleanup
+  .guidance/
+    AGENTS_RULES.md       # Operational contract (budgets, claims, handoff)
+    mandatory/            # Baseline engineering conventions
+    project/              # Stateful skeletons (STATUS, PLAN, REGISTRY, README)
+  .github/agents/         # VS Code sub-agent definitions (executor · explore · reviewer)
+  scripts/                # session.mjs (ritual runner) · catalogue.mjs · lib/review.mjs
+  warna.manifest.json     # Default manifest seed
+  warna.md                # Reference guide
+bin/warna.mjs             # Installer/CLI (reads template/, renders {{TOKEN}})
+ext/                      # Native VS Code extension (zero-dependency, CommonJS)
+AGENTS.md                 # Live WARNA workspace at repo root (dogfood)
+.guidance/                # Live workspace state (manifest.json = integrated)
+scripts/                  # Live workspace copy — `verify` checks drift vs template/
+.github/agents/           # Live workspace copy — `verify` checks drift vs template/
+readme.md                 # Repo docs (never distributed)
+package.json              # npm package (`files`: ["template"])
 ```
 
 ## Status

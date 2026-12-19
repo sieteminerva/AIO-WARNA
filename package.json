@@ -7,11 +7,7 @@
     "warna": "bin/warna.mjs"
   },
   "files": [
-    "AGENTS.md",
-    "warna.md",
-    "warna.manifest.json",
-    ".guidance",
-    "scripts"
+    "template"
   ],
   "engines": {
     "node": ">=18"

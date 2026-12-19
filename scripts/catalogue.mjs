@@ -11,14 +11,7 @@
  *   node scripts/catalogue.mjs --apply  # write output catalogue JSON
  *   node scripts/catalogue.mjs --check  # exit 1 when output is stale
  */
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
 const ROOT = process.cwd();
@@ -31,26 +24,14 @@ const DEFAULTS = {
   targetFile: "README.md",
   outputFile: join(".docs", "catalogue.json"),
   scopePrefix: "", // optional, e.g. "@scope/" or leave empty for any package name
-  ignoreDirs: [
-    "node_modules",
-    "dist",
-    "build",
-    ".git",
-    ".temp",
-    ".archieves",
-    "docs",
-    ".guidance",
-    "__tests__",
-  ],
+  ignoreDirs: ["node_modules", "dist", "build", ".git", ".temp", ".archives", "docs", ".guidance", "__tests__"],
   requiredSections: [],
-  readOnlyZones: ["docs", ".archieves"],
+  readOnlyZones: ["docs", ".archives"],
 };
 
 function loadConfig() {
   const cfg = { ...DEFAULTS };
-  const manifestPath = MANIFEST_FILES.map((file) => join(ROOT, file)).find(
-    (full) => existsSync(full),
-  );
+  const manifestPath = MANIFEST_FILES.map((file) => join(ROOT, file)).find((full) => existsSync(full));
   if (!manifestPath) return cfg;
 
   try {
@@ -64,8 +45,7 @@ function loadConfig() {
     if (cat.outputFile) cfg.outputFile = cat.outputFile;
     if (typeof cat.scopePrefix === "string") cfg.scopePrefix = cat.scopePrefix;
     if (Array.isArray(cat.ignoreDirs)) cfg.ignoreDirs = cat.ignoreDirs;
-    if (Array.isArray(cat.requiredSections))
-      cfg.requiredSections = cat.requiredSections;
+    if (Array.isArray(cat.requiredSections)) cfg.requiredSections = cat.requiredSections;
     if (Array.isArray(raw.governance?.readOnlyZones)) {
       cfg.readOnlyZones = raw.governance.readOnlyZones;
     }
@@ -76,9 +56,7 @@ function loadConfig() {
 }
 
 const config = loadConfig();
-const SCAN_ROOTS = (
-  config.scanDirs.length ? config.scanDirs : [config.scanDir]
-).map((dir) => join(ROOT, dir));
+const SCAN_ROOTS = (config.scanDirs.length ? config.scanDirs : [config.scanDir]).map((dir) => join(ROOT, dir));
 const OUTPUT = join(ROOT, config.outputFile);
 
 const args = process.argv.slice(2);
@@ -97,11 +75,7 @@ function cellKey(header) {
   const parts = cleaned.split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "col";
   return parts
-    .map((part, index) =>
-      index === 0
-        ? part.toLowerCase()
-        : part[0].toUpperCase() + part.slice(1).toLowerCase(),
-    )
+    .map((part, index) => (index === 0 ? part.toLowerCase() : part[0].toUpperCase() + part.slice(1).toLowerCase()))
     .join("");
 }
 
@@ -129,8 +103,7 @@ function splitRow(line) {
 }
 
 /** A separator row: only dashes, colons and spaces. */
-const isSeparator = (line) =>
-  /^\s*\|?[\s:-]*-[\s|:-]*$/.test(line) && line.includes("-");
+const isSeparator = (line) => /^\s*\|?[\s:-]*-[\s|:-]*$/.test(line) && line.includes("-");
 
 /** Reads the tables out of a block of markdown lines. */
 function readTables(lines) {
@@ -284,29 +257,21 @@ function compile() {
   for (const zone of config.readOnlyZones) {
     const cleanZone = zone.replace(/^\/+|\/+$/g, "");
     if (relOutput === cleanZone || relOutput.startsWith(`${cleanZone}/`)) {
-      problems.push(
-        `output path "${relOutput}" sits inside read-only zone "${cleanZone}/"`,
-      );
+      problems.push(`output path "${relOutput}" sits inside read-only zone "${cleanZone}/"`);
     }
   }
 
-  for (const file of [
-    ...new Set(SCAN_ROOTS.flatMap((root) => readmes(root))),
-  ].sort()) {
+  for (const file of [...new Set(SCAN_ROOTS.flatMap((root) => readmes(root)))].sort()) {
     const dir = file.replace(/[\\/]README\.md$/i, "");
     const folder = dir.split(/[\\/]/).pop();
-    const fallbackName = config.scopePrefix
-      ? `${config.scopePrefix}${folder}`
-      : folder;
+    const fallbackName = config.scopePrefix ? `${config.scopePrefix}${folder}` : folder;
 
     let packageName = fallbackName;
     try {
       const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
       if (pkg.name) packageName = pkg.name;
     } catch {
-      problems.push(
-        `${folder}: no readable package.json — using "${fallbackName}"`,
-      );
+      problems.push(`${folder}: no readable package.json — using "${fallbackName}"`);
     }
 
     const doc = parseReadme(readFileSync(file, "utf8"));
@@ -314,23 +279,16 @@ function compile() {
 
     for (const required of config.requiredSections) {
       const heading = required.replace(/^#+\s*/, "").toLowerCase();
-      const found = doc.sections.some(
-        (section) => section.heading.toLowerCase() === heading,
-      );
-      if (!found)
-        problems.push(`${folder}: missing required section "${required}"`);
+      const found = doc.sections.some((section) => section.heading.toLowerCase() === heading);
+      if (!found) problems.push(`${folder}: missing required section "${required}"`);
     }
 
     const claimed = claimedId(doc.title);
     if (claimed && claimed !== packageName) {
-      problems.push(
-        `${folder}: H1 says "${claimed}", package.json says "${packageName}"`,
-      );
+      problems.push(`${folder}: H1 says "${claimed}", package.json says "${packageName}"`);
     }
 
-    const cleanTitle = (doc.title || folder)
-      .replace(/\s*\(`[^`]+`\)\s*$/, "")
-      .trim();
+    const cleanTitle = (doc.title || folder).replace(/\s*\(`[^`]+`\)\s*$/, "").trim();
     const entry = {
       package: packageName,
       title: cleanTitle,
@@ -345,10 +303,7 @@ function compile() {
     entries.push({ key: normalizeKey(packageName, folder), entry });
   }
 
-  const relScan =
-    SCAN_ROOTS.map(
-      (root) => relative(ROOT, root).replace(/\\/g, "/") || ".",
-    ).join(", ") || ".";
+  const relScan = SCAN_ROOTS.map((root) => relative(ROOT, root).replace(/\\/g, "/") || ".").join(", ") || ".";
   const document = {
     $comment:
       `Generated by WARNA catalogue compiler from ${relScan}/**/README.md. ` +
@@ -376,10 +331,7 @@ function isStale(prev, nextSerialized) {
   if (prev === null) return true;
   if (prev === nextSerialized) return false;
   try {
-    return (
-      JSON.stringify(JSON.parse(prev)) !==
-      JSON.stringify(JSON.parse(nextSerialized))
-    );
+    return JSON.stringify(JSON.parse(prev)) !== JSON.stringify(JSON.parse(nextSerialized));
   } catch {
     return true;
   }
@@ -391,9 +343,7 @@ const relOut = relative(ROOT, OUTPUT).replace(/\\/g, "/");
 if (check) {
   for (const problem of problems) console.error(`[catalogue] ${problem}`);
   if (stale) {
-    console.error(
-      `[catalogue] ${relOut} is stale — run with --apply to refresh.`,
-    );
+    console.error(`[catalogue] ${relOut} is stale — run with --apply to refresh.`);
     process.exit(1);
   }
   console.log(
@@ -407,15 +357,9 @@ for (const problem of problems) console.warn(`[catalogue] ${problem}`);
 if (apply) {
   mkdirSync(dirname(OUTPUT), { recursive: true });
   writeFileSync(OUTPUT, serialized);
-  console.log(
-    `[catalogue] wrote ${relOut} — ${names.length} package(s), ${(serialized.length / 1024).toFixed(1)} kB`,
-  );
+  console.log(`[catalogue] wrote ${relOut} — ${names.length} package(s), ${(serialized.length / 1024).toFixed(1)} kB`);
 } else {
-  console.log(
-    `[catalogue] dry run — ${names.length} package(s), ${(serialized.length / 1024).toFixed(1)} kB`,
-  );
-  console.log(
-    `[catalogue] would write ${relOut}${stale ? " (changes)" : " (no changes)"}`,
-  );
+  console.log(`[catalogue] dry run — ${names.length} package(s), ${(serialized.length / 1024).toFixed(1)} kB`);
+  console.log(`[catalogue] would write ${relOut}${stale ? " (changes)" : " (no changes)"}`);
   if (stale) console.log(`[catalogue] pass --apply to write`);
 }

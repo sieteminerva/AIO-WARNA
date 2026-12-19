@@ -16,7 +16,7 @@
     "taskPattern": "^TASK.*\\.md$",
     "readOnlyZones": [
       "docs",
-      ".archieves"
+      ".archives"
     ],
     "ephemeralZones": [
       ".temp"
@@ -86,9 +86,17 @@
     {
       "name": "Rituals & Scripts",
       "paths": [
-        "scripts/**"
+        "scripts/**",
+        "bin/**"
       ],
       "router": "scripts/session.mjs"
+    },
+    {
+      "name": "Agents",
+      "paths": [
+        ".github/agents/**"
+      ],
+      "router": ".github/agents/"
     },
     {
       "name": "Source",
@@ -119,9 +127,11 @@
       "build",
       ".git",
       ".temp",
-      ".archieves",
+      ".archives",
       "docs",
       ".guidance",
+      ".github",
+      "ext",
       "__tests__"
     ],
     "requiredSections": [

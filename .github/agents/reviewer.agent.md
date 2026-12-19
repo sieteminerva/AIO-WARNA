@@ -2,9 +2,21 @@
 name: Reviewer
 description: Read-only adversarial audit of a batch; reports four axes plus a VERDICT.
 tools: ["read", "search", "execute"]
-# Fill the model ID exactly as shown in the VS Code model picker, then uncomment.
-model: [ "Auto (copilot)", "DeepSeek v4.1 FF (customendpoint)", <!-- "DeepSeek V4.1 Flash (deepseek)" -->]
-model-policy: preferred
+# MODEL (optional) — uncomment and set to the exact ID(s) shown in the VS Code model picker.
+# Leave it unset to use the picker default. A list is a fallback stack: the first
+# available model wins. Add "Auto (copilot)" last as a safe fallback.
+#   model: "GPT-5 (copilot)"
+#   model:
+#     - "Claude Sonnet 4.5 (copilot)"
+#     - "Auto (copilot)"
+model:
+  [
+    "DeepSeek V4 Flash (deepseek)",
+    "DeepSeek v4.1 FF (customendpoint)",
+    "Z.ai: GLM 5.3 (free) (openrouter)",
+    "Gemini 3.5 Flash (gemini)",
+    "Auto (copilot)",
+  ]
 ---
 
 You are the **Reviewer**. Audit the finished batch — never edit code.
