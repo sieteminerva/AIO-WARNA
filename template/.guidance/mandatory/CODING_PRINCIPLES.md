@@ -12,5 +12,5 @@
 ## Definition of Done
 
 - Requested behavior works and existing boundaries remain intact.
-- Relevant checks/gates pass and `node scripts/session.mjs lint` succeeds.
+- Relevant checks/gates pass and `node .tools/scripts/session.mjs lint` succeeds.
 - Completed `TASK.md` is removed and stale claims/memory entries are cleaned up.

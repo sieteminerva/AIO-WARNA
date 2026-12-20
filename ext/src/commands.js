@@ -1,7 +1,7 @@
 /**
  * WARNA CLI commands exposed to the VS Code UI.
  *
- * Every ritual spawns the workspace's own `scripts/session.mjs` — the extension never
+ * Every ritual spawns the workspace's own `.tools/scripts/session.mjs` — the extension never
  * re-implements harness logic. `end` honours `aioWarna.strictReviewGate` by running
  * `review --json` first and refusing when it reports errors or warnings.
  */
@@ -43,7 +43,7 @@ async function runRitual(door, folder, output, refresh) {
     vscode.window.showWarningMessage("WARNA: workspace is not integrated — run Integrate WARNA first.");
     return;
   }
-  const scriptsDir = "scripts";
+  const scriptsDir = base.manifest?.governance?.scriptsDir ?? ".tools/scripts";
 
   if (door === "end" && vscode.workspace.getConfiguration("aioWarna").get("strictReviewGate", true)) {
     const review = await runCli(folder, "session.mjs", ["review", "--json"], { scriptsDir });
@@ -64,7 +64,7 @@ async function runRitual(door, folder, output, refresh) {
     }
   }
 
-  output.appendLine(`\n$ node scripts/session.mjs ${door}`);
+  output.appendLine(`\n$ node ${scriptsDir}/session.mjs ${door}`);
   const result = await runCli(folder, "session.mjs", [door], { scriptsDir });
   if (result.stdout) output.append(result.stdout);
   if (result.stderr) output.append(result.stderr);

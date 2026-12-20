@@ -10,9 +10,9 @@ CLI rituals (`start`, `cp`, `lint`, `review`, `end`) without duplicating any har
 ## Entry & Contract
 
 - **Entry:** `src/extension.js` — activates on workspace open, wires providers, status bar, watcher.
-- **Core contract:** `src/core.js` is pure Node (no `vscode` import) and mirrors `scripts/session.mjs`
+- **Core contract:** `src/core.js` is pure Node (no `vscode` import) and mirrors `.tools/scripts/session.mjs`
   manifest resolution (`.guidance/manifest.json` → `warna.manifest.json` → defaults).
-- **CLI boundary:** rituals run via `node <workspace>/scripts/session.mjs <door>`; `Integrate` runs
+- **CLI boundary:** rituals run via `node <workspace>/.tools/scripts/session.mjs <door>`; `Integrate` runs
   `node <installer> init <folder>` (installer resolved from `aioWarna.installerPath`, the repo
   checkout `bin/warna.mjs`, the bundled `ext/bin/warna.mjs`, or `node_modules/aio-warna`).
 - **Integration entry points:** `aioWarna.integrate` (Setup view, Commands view) and
@@ -68,7 +68,10 @@ machine without publishing `aio-warna`:
 
 Default container flow: one activity-bar container holds the views top-to-bottom; each view is its own
 collapsible section with its own title-bar buttons; actions that do not belong to a specific section
-go into their own section (here **Setup**) rather than being repeated in every view.
+go into their own section (here **Setup**) rather than being repeated in every view. While the
+workspace is not integrated (`aioWarna.footprint != ready`), **Commands** is hidden and **Setup**
+renders `viewsWelcome` markdown — one info line plus a single `Integrate WARNA` link — so the
+sidebar shows only that action.
 
 Icon rules (activity bar): square viewBox SVG, **monochrome — `fill`/`stroke` must use `currentColor`**
 so VS Code tints it for light/dark themes (`media/warna.svg`, derived from the brand logo geometry).

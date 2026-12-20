@@ -4,7 +4,7 @@
 
 ### 1. WARNA setup — pending
 
-WARNA is scaffolded but not yet aligned to this codebase: check `scripts/session.mjs`, `scripts/catalogue.mjs`, and `.guidance/manifest.json` against the real folders, tell the user what does not fit, then set `setup.status` to `integrated`.
+WARNA is scaffolded but not yet aligned to this codebase: check `.tools/scripts/session.mjs`, `.tools/scripts/catalogue.mjs`, and `.guidance/manifest.json` against the real folders, tell the user what does not fit, then set `setup.status` to `integrated`.
 → `.guidance/manifest.json`
 
 ### 2. <Card title> — <active|next|blocked>

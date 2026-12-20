@@ -14,8 +14,10 @@
   },
   "scripts": {
     "verify": "node bin/warna.mjs verify",
-    "review": "node scripts/session.mjs review",
-    "test": "node bin/warna.mjs verify"
+    "review": "node .tools/scripts/session.mjs review",
+    "test": "node bin/warna.mjs verify",
+    "build": "cd ext && npx @vscode/vsce package --no-dependencies",
+    "open": "code --extensionDevelopmentPath=ext ."
   },
   "keywords": [
     "warna",

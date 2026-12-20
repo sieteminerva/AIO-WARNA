@@ -7,7 +7,7 @@ Operational contract for agents working in this repository. Keep signal high, av
 - **Discusser:** Answer with facts, trade-offs, and analysis only. Do not edit files, do not build execution plans, and never end with _"do you approve / should I start?"_.
 - **Conceptor:** Sketch architecture, boundaries, data flow, and function outlines only. Do not write full implementation code or touch source files unless asked.
 - **Executor:** Execute only when asked. State a 2–3 line plan first, claim write scope before editing, verify results, and leave a `3`-line `CP-3` block.
-- **Reviewer:** Read-only audit after `Executor`, before `end`. Run `node scripts/session.mjs review`, report the four blocks from `.guidance/mandatory/REVIEW.md`, and never edit code while reviewing.
+- **Reviewer:** Read-only audit after `Executor`, before `end`. Run `node .tools/scripts/session.mjs review`, report the four blocks from `.guidance/mandatory/REVIEW.md`, and never edit code while reviewing.
 
 ## 1b. Delegation (Orchestrator → Executor Sub-Agent)
 
@@ -22,7 +22,7 @@ The main agent stays **Discusser/Conceptor** and owns direction; a sub-agent is 
 - **Tool-agnostic:** if the platform exposes a sub-agent spawn tool, the Orchestrator calls it; otherwise the human spawns the sub-agent and points it at `TASK.md`.
 - **Harness note (VS Code Copilot):** sub-agent definitions live in `.github/agents/*.agent.md`; model preference is set in their frontmatter (`model`), not in `.guidance`.
 
-## 2. Hard Line & Volume Budgets (Enforced by `node scripts/session.mjs lint`)
+## 2. Hard Line & Volume Budgets (Enforced by `node .tools/scripts/session.mjs lint`)
 
 Item count limits alone are invalid (e.g., 3 bullets with 200 lines still violate budgets).
 
@@ -36,7 +36,7 @@ Item count limits alone are invalid (e.g., 3 bullets with 200 lines still violat
 
 ## 3. Reads, Direct Note Targets & Zone Locks
 
-- **Orient first:** Run `node scripts/session.mjs start`, then read only `.guidance/project/STATUS.md` and `.guidance/project/README.md` (read-only). If `start` reports **SETUP pending**, tell the user that WARNA is not yet aligned to this codebase (session, catalogue, manifest) before doing anything else; after aligning them, set `setup.status` to `integrated` in the manifest. Open a module/project `TASK.md` only for the active task and delete it when done.
+- **Orient first:** Run `node .tools/scripts/session.mjs start`, then read only `.guidance/project/STATUS.md` and `.guidance/project/README.md` (read-only). If `start` reports **SETUP pending**, tell the user that WARNA is not yet aligned to this codebase (session, catalogue, manifest) before doing anything else; after aligning them, set `setup.status` to `integrated` in the manifest. Open a module/project `TASK.md` only for the active task and delete it when done.
 - **Bounded output:** Keep terminal output compact (`git --no-pager`, `| head` / `| tail`). Never read lockfiles or generated build artifacts unless required.
 - **Direct-to-target notes:**
   - Session state / return point → `.guidance/project/STATUS.md`
@@ -55,7 +55,7 @@ Item count limits alone are invalid (e.g., 3 bullets with 200 lines still violat
 
 - **~60k tokens:** Wrap the active batch cleanly (finish edits, run gate, commit).
 - **~80k tokens (or on compact/new-chat request):** Stop new edits and run handoff:
-  1. Run `node scripts/session.mjs end` and clean obsolete `.temp/` logs or finished `TASK.md` files.
+  1. Run `node .tools/scripts/session.mjs end` and clean obsolete `.temp/` logs or finished `TASK.md` files.
   2. Commit completed work via `git commit -F <msg-file>`.
   3. Update `TASK.md` (`Next:` with file + symbol) and `.guidance/project/STATUS.md` with links valid in the commit, then release your claim row in `.guidance/project/REGISTRY.md`.
   4. Prune `/memories/` to ≤ 12 lines (pointers + last 3 `CP-3` blocks only).
@@ -64,9 +64,9 @@ Item count limits alone are invalid (e.g., 3 bullets with 200 lines still violat
 
 ## 6. Review Gate (Adversarial Audit)
 
-- **When:** after a batch is implemented and the narrowest gate passes, before `node scripts/session.mjs end`.
+- **When:** after a batch is implemented and the narrowest gate passes, before `node .tools/scripts/session.mjs end`.
 - **Read-only:** a `Reviewer` never edits source and never claims a write scope; findings return to the `Executor`.
-- **Facts first:** run `node scripts/session.mjs review --json`; a review without that run is an opinion, not an audit.
+- **Facts first:** run `node .tools/scripts/session.mjs review --json`; a review without that run is an opinion, not an audit.
 - **Four blocks only** (≤ 15 lines total): `COMPLEXITY`, `MEMORY`, `EDGE_CASES`, `CONVENTIONS`, then `VERDICT` — `APPROVE` · `APPROVE-WITH-NOTES` · `CHANGES-REQUIRED` · `ESCALATE-HUMAN`.
 - **Mapping:** any `error` or failed gate → `CHANGES-REQUIRED`; warnings only → `APPROVE-WITH-NOTES`; an unacknowledged sign-off path → `ESCALATE-HUMAN`.
 - **Human boundary:** visual design, core architecture, and public contract changes (API/exports, CLI flags, `door` JSON, `manifest.json`) are never approved by the agent alone. Record `--verdict` and `--signoff <path>` in `end`.

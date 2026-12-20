@@ -14,7 +14,7 @@
     "mandatoryDir": ".guidance/mandatory",
     "projectDir": ".guidance/project",
     "docsDir": "docs",
-    "scriptsDir": "scripts",
+    "scriptsDir": ".tools/scripts",
     "manifestFile": ".guidance/manifest.json",
     "warnaDoc": ".guidance/warna.md",
     "boardFile": ".guidance/project/REGISTRY.md",
@@ -92,10 +92,10 @@
     {
       "name": "Rituals & Scripts",
       "paths": [
-        "scripts/**",
+        ".tools/scripts/**",
         "bin/**"
       ],
-      "router": "scripts/session.mjs"
+      "router": ".tools/scripts/session.mjs"
     },
     {
       "name": "Agents",
@@ -154,12 +154,12 @@
   },
   "gates": {
     "fast": {
-      "command": "node scripts/session.mjs lint",
+      "command": "node .tools/scripts/session.mjs lint",
       "desc": "budgets, read-only zones, and static review",
       "timeoutMs": 120000
     },
     "full": {
-      "command": "node scripts/session.mjs lint && node scripts/catalogue.mjs --check",
+      "command": "node .tools/scripts/session.mjs lint && node .tools/scripts/catalogue.mjs --check",
       "desc": "lint plus catalogue drift",
       "timeoutMs": 300000
     }
@@ -200,10 +200,10 @@
   "rituals": {
     "gitLogCount": 8,
     "sessionNotesFile": ".temp/session-notes.txt",
-    "verifyCommand": "node scripts/session.mjs lint",
+    "verifyCommand": "node .tools/scripts/session.mjs lint",
     "verifyPipeline": [
-      "node scripts/session.mjs lint",
-      "node scripts/catalogue.mjs --check"
+      "node .tools/scripts/session.mjs lint",
+      "node .tools/scripts/catalogue.mjs --check"
     ]
   }
 }

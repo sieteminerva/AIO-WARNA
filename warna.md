@@ -27,8 +27,8 @@ When refactoring complex multi-project codebases across long-running sessions, s
 - **Role-Locked Collaboration (`Discusser` · `Conceptor` · `Executor` · `Reviewer` · `Orchestrator`):** Prevents agents from jumping into premature execution or asking _"Should I start?"_ during pure brainstorming or high-level sketching; sub-agent delegation runs brief → edit → review.
 - **High-Signal State & TTL Scope Registry (`REGISTRY.md`):** Active write scopes are claimed before editing with a Time-To-Live (TTL) expiry rule, while `STATUS.md` and `PLAN.md` enforce strict line and card budgets to eliminate context rot.
 - **Micro-Scope Mode (1–2 File Fast Path):** Focused edits or impact checks on 1–2 files bypass heavy board ceremony while preserving core safety boundaries and concrete impact analysis.
-- **Atomic Specs & Autopilot Index (`catalogue.json`):** Each component or module maintains a local `README.md`. `scripts/catalogue.mjs` compiles all atomic specs into a single machine-readable `.docs/catalogue.json` without duplicating prose.
-- **Deterministic CLI Rituals (`scripts/`):** Session bootstrapping (`start`), three-line checkpoints (`cp`), line/zone auditing (`lint`), and pre-compact handoffs (`end`) run via zero-dependency `.mjs` scripts rather than LLM guesswork.
+- **Atomic Specs & Autopilot Index (`catalogue.json`):** Each component or module maintains a local `README.md`. `.tools/scripts/catalogue.mjs` compiles all atomic specs into a single machine-readable `.docs/catalogue.json` without duplicating prose.
+- **Deterministic CLI Rituals (`.tools/scripts/`):** Session bootstrapping (`start`), three-line checkpoints (`cp`), line/zone auditing (`lint`), and pre-compact handoffs (`end`) run via zero-dependency `.mjs` scripts rather than LLM guesswork.
 - **Cost-to-Intelligence Model Routing:** Pairs high-reasoning models (architecture, review, impact analysis) with cost-efficient or free-tier models (scoped execution, documentation).
 
 ---
@@ -39,7 +39,7 @@ When refactoring complex multi-project codebases across long-running sessions, s
 flowchart TD
     A[Root AGENTS.md Router] -->|Selective Reading| B[.guidance/AGENTS_RULES.md]
     B --> C{Session Bootstrapping}
-    C -->|node scripts/session.mjs start| D[STATUS.md, Git Log & REGISTRY.md]
+    C -->|node .tools/scripts/session.mjs start| D[STATUS.md, Git Log & REGISTRY.md]
 
     D --> E[Discusser / Conceptor Model]
     E -->|Scoped Plan & Budgets| D
@@ -48,9 +48,9 @@ flowchart TD
     F -->|Reads Autopilot Index| G[.docs/catalogue.json]
     F -->|Claims Scope in REGISTRY.md| H[Target Dimension / Package]
 
-    H -->|node scripts/catalogue.mjs --apply| G
-    H -->|node scripts/session.mjs lint| I[Budget & Zone Gate]
-    I -->|node scripts/session.mjs end| J[Clean Handoff & Pre-Compact]
+    H -->|node .tools/scripts/catalogue.mjs --apply| G
+    H -->|node .tools/scripts/session.mjs lint| I[Budget & Zone Gate]
+    I -->|node .tools/scripts/session.mjs end| J[Clean Handoff & Pre-Compact]
 ```
 
 ## Generator & Workspace Layout (aio-kit)
@@ -67,7 +67,7 @@ WARNA is scaffolded via `CreateWarna.class.ts (AioWarna)`, which reads `warna.ma
 | Manual clone | `node AIO-WARNA/bin/warna.mjs init .` |
 | aio-kit      | manifest-driven scaffolder            |
 
-Only `template/` is distributed (its contents: `AGENTS.md`, `warna.md`, `warna.manifest.json`, `.guidance/`, `scripts/`, `.github/agents/`). Repository tooling (`README.md`, `package.json`, `bin/`, `dev/`, `ext/`, `.gitignore`, `.archives/`) lives outside it and never reaches a consumer. The repository root is itself a live WARNA workspace (dogfood) whose `scripts/` and `.github/agents/` must stay identical to `template/`; `node bin/warna.mjs verify` checks placeholders, manifest validity, script syntax, and that drift.
+Only `template/` is distributed (its contents: `AGENTS.md`, `warna.md`, `warna.manifest.json`, `.guidance/`, `scripts/` seed, `.github/agents/`). Repository tooling (`README.md`, `package.json`, `bin/`, `dev/`, `ext/`, `.gitignore`, `.archives/`) lives outside it and never reaches a consumer. The seed's `scripts/` is routed to `<scriptsDir>` (`.tools/scripts/`) on install. The repository root is itself a live WARNA workspace (dogfood) whose `.tools/scripts/` and `.github/agents/` must stay identical to `template/`; `node bin/warna.mjs verify` checks placeholders, manifest validity, script syntax, and that drift.
 
 ## CLI Source Layout (aio-kit)
 
@@ -93,7 +93,7 @@ aio-kit/src/
             │       ├── STATUS.md          # Bounded session logbook
             │       ├── README.md          # Read-only project flow & entry map
             │       └── PLAN.md            # Bounded active queue & stage tracker
-            ├── scripts/
+            ├── scripts/                   # Seed — routed to <scriptsDir> (.tools/scripts/) on install
             │   ├── session.mjs            # Ritual runner (start · cp · end · lint)
             │   └── catalogue.mjs          # Atomic README → catalogue.json compiler
             ├── .github/
@@ -120,9 +120,10 @@ When initialized inside a consumer repository (`AioWarna.init`), templates are m
   │       ├── README.md                      # Stateful — preserved unless --force
   │       ├── REGISTRY.md                    # Stateful — preserved unless --force
   │       └── STATUS.md                      # Stateful — preserved unless --force
-  ├── scripts/
-  │   ├── session.mjs                        # Manifest-driven session & lint runner
-  │   └── catalogue.mjs                      # Manifest-driven catalogue compiler
+  ├── .tools/
+  │   └── scripts/
+  │       ├── session.mjs                    # Manifest-driven session & lint runner
+  │       └── catalogue.mjs                  # Manifest-driven catalogue compiler
   ├── .docs/                                 # Compiled machine-readable indexes (e.g., catalogue.json)
   ├── .temp/                                 # Ephemeral scratch/script logs
   ├── .archives/                            # Read-only historical archive
@@ -140,16 +141,16 @@ When initialized inside a consumer repository (`AioWarna.init`), templates are m
 
 All scripts are zero-dependency Node.js ES modules driven by `.guidance/manifest.json`:
 
-| Command                              | Purpose                                                                                                                                                                                                                                                                  |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `node scripts/session.mjs start`     | **STEP 0:** Inspects git status, recent commits, `STATUS.md` cards, live claims in `REGISTRY.md`, and budget warnings.                                                                                                                                                   |
-| `node scripts/session.mjs cp`        | **Checkpoint (`CP-3`):** Generates a strict 3-line pointer block (`CHANGED`, `PROVED`, `NEXT`) for session memory.                                                                                                                                                       |
-| `node scripts/session.mjs lint`      | **Budget & Zone Gate:** Validates line limits on `STATUS.md`, `PLAN.md`, and `TASK.md`, and checks for unauthorized edits in `docs/` or `.archives/`.                                                                                                                    |
-| `node scripts/session.mjs review`    | **Static Review Gate:** Diffs the changed files, reports churn/bloat, universal hygiene and security patterns, boundary and read-only zone violations, and project gate status. `--json` emits one `door: "review"` document; project gates run only with `--run-gates`. |
-| `node scripts/session.mjs end`       | **Pre-Compact Handoff:** Guides cleanup, commit verification, claim release, and structured handoff reporting (~60k / ~80k / ~100k token thresholds).                                                                                                                    |
-| `node scripts/catalogue.mjs`         | **Dry Run:** Scans component/module `README.md` files and reports bundle size and drift status.                                                                                                                                                                          |
-| `node scripts/catalogue.mjs --apply` | **Compile Index:** Writes the compiled JSON index to `.docs/catalogue.json`.                                                                                                                                                                                             |
-| `node scripts/catalogue.mjs --check` | **CI / Verification Gate:** Exits with code `1` if the compiled catalogue has drifted from source READMEs.                                                                                                                                                               |
+| Command                                     | Purpose                                                                                                                                                                                                                                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `node .tools/scripts/session.mjs start`     | **STEP 0:** Inspects git status, recent commits, `STATUS.md` cards, live claims in `REGISTRY.md`, and budget warnings.                                                                                                                                                   |
+| `node .tools/scripts/session.mjs cp`        | **Checkpoint (`CP-3`):** Generates a strict 3-line pointer block (`CHANGED`, `PROVED`, `NEXT`) for session memory.                                                                                                                                                       |
+| `node .tools/scripts/session.mjs lint`      | **Budget & Zone Gate:** Validates line limits on `STATUS.md`, `PLAN.md`, and `TASK.md`, and checks for unauthorized edits in `docs/` or `.archives/`.                                                                                                                    |
+| `node .tools/scripts/session.mjs review`    | **Static Review Gate:** Diffs the changed files, reports churn/bloat, universal hygiene and security patterns, boundary and read-only zone violations, and project gate status. `--json` emits one `door: "review"` document; project gates run only with `--run-gates`. |
+| `node .tools/scripts/session.mjs end`       | **Pre-Compact Handoff:** Guides cleanup, commit verification, claim release, and structured handoff reporting (~60k / ~80k / ~100k token thresholds).                                                                                                                    |
+| `node .tools/scripts/catalogue.mjs`         | **Dry Run:** Scans component/module `README.md` files and reports bundle size and drift status.                                                                                                                                                                          |
+| `node .tools/scripts/catalogue.mjs --apply` | **Compile Index:** Writes the compiled JSON index to `.docs/catalogue.json`.                                                                                                                                                                                             |
+| `node .tools/scripts/catalogue.mjs --check` | **CI / Verification Gate:** Exits with code `1` if the compiled catalogue has drifted from source READMEs.                                                                                                                                                               |
 
 ## Zone Governance & File Placement
 

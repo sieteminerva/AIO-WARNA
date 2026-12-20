@@ -2,7 +2,7 @@
   "name": "aio-warna-ext",
   "displayName": "AIO-WARNA",
   "description": "WARNA harness sidebar: governance health, live tasks, write-scope claims, CLI rituals.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "sieteminerva",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -51,7 +51,8 @@
         },
         {
           "id": "aioWarna.commands",
-          "name": "Commands"
+          "name": "Commands",
+          "when": "aioWarna.footprint == ready"
         },
         {
           "id": "aioWarna.setup",
@@ -60,6 +61,18 @@
         }
       ]
     },
+    "viewsWelcome": [
+      {
+        "view": "aioWarna.setup",
+        "when": "aioWarna.footprint == absent",
+        "contents": "WARNA is not integrated in this workspace yet.\n[Integrate WARNA](command:aioWarna.integrate)"
+      },
+      {
+        "view": "aioWarna.setup",
+        "when": "aioWarna.footprint == partial",
+        "contents": "WARNA files found, but no valid manifest (.guidance/manifest.json or warna.manifest.json).\n[Integrate WARNA](command:aioWarna.integrate)"
+      }
+    ],
     "commands": [
       {
         "command": "aioWarna.start",
@@ -131,11 +144,6 @@
           "command": "aioWarna.refresh",
           "when": "view == aioWarna.rules || view == aioWarna.tasks || view == aioWarna.claims || view == aioWarna.commands || view == aioWarna.setup",
           "group": "navigation@9"
-        },
-        {
-          "command": "aioWarna.integrate",
-          "when": "view == aioWarna.setup",
-          "group": "navigation@1"
         }
       ],
       "commandPalette": [

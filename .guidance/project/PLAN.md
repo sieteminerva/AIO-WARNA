@@ -15,4 +15,4 @@
 ## Next
 
 - [ ] `ext-proof` run Extension Development Host, verify tree/status/badge/watcher + `integrate` → `ext/README.md`
-- [ ] `warna-json` add `--json` to `lint`, `cp`, `end` in `scripts/session.mjs` → `scripts/session.mjs`
+- [ ] `warna-json` add `--json` to `lint`, `cp`, `end` in `.tools/scripts/session.mjs` → `.tools/scripts/session.mjs`

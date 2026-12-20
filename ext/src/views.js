@@ -156,23 +156,14 @@ class ClaimsProvider extends BaseProvider {
 /** Bottom view, visible only while the workspace is not integrated (`aioWarna.footprint != ready`). */
 class SetupProvider extends BaseProvider {
   roots() {
-    const state = this.data;
-    if (state?.kind === "ready") return [];
-    return [
-      row("Integrate WARNA", state?.kind === "partial" ? "repair manifest" : "scaffold template", "add", {
-        command: { command: "aioWarna.integrate", title: "Integrate WARNA" },
-      }),
-      row("Refresh", "", "refresh", {
-        command: { command: "aioWarna.refresh", title: "Refresh" },
-      }),
-    ];
+    // Empty roots let `contributes.viewsWelcome` render the info text + Integrate link.
+    return [];
   }
 }
 
 /** Flat list of command buttons (no collapsible groups) — run any ritual manually. */
 class CommandsProvider extends BaseProvider {
   roots() {
-    const ready = this.data?.kind === "ready";
     const commands = [
       ["Start", "session start (STEP 0)", "play", "aioWarna.start"],
       ["Checkpoint (CP-3)", "session cp", "debug-step-over", "aioWarna.cp"],
@@ -182,10 +173,7 @@ class CommandsProvider extends BaseProvider {
       ["Integrate WARNA", "warna init", "add", "aioWarna.integrate"],
       ["Refresh", "re-read workspace state", "refresh", "aioWarna.refresh"],
     ];
-    const visible = ready
-      ? commands
-      : commands.filter(([, , , id]) => id === "aioWarna.integrate" || id === "aioWarna.refresh");
-    return visible.map(([label, description, iconId, id]) =>
+    return commands.map(([label, description, iconId, id]) =>
       row(label, description, iconId, { command: { command: id, title: label } }),
     );
   }

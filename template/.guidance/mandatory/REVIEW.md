@@ -9,13 +9,13 @@ is acceptable, and a reviewer who did not run the script is guessing.
 - **Read-only.** A `Reviewer` never edits source, never claims a write scope, and never fixes what
   it finds. Findings go back to the `Executor`.
 - **When:** after `Executor` finishes a batch and the narrowest gate passes, before
-  `node scripts/session.mjs end`.
+  `node .tools/scripts/session.mjs end`.
 - **Independence:** a separate session/agent is preferred; self-review is allowed only with this
   checklist and an actual `review` run.
 
 ## Required inputs
 
-1. `node scripts/session.mjs review --json` for the current tree (or the `review` block inside
+1. `node .tools/scripts/session.mjs review --json` for the current tree (or the `review` block inside
    `end --json`).
 2. The changed files themselves — not the whole repository.
 

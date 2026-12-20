@@ -7,9 +7,9 @@
  * duplicating prose by hand.
  *
  * Usage:
- *   node scripts/catalogue.mjs          # dry run: report size & staleness
- *   node scripts/catalogue.mjs --apply  # write output catalogue JSON
- *   node scripts/catalogue.mjs --check  # exit 1 when output is stale
+ *   node .tools/scripts/catalogue.mjs          # dry run: report size & staleness
+ *   node .tools/scripts/catalogue.mjs --apply  # write output catalogue JSON
+ *   node .tools/scripts/catalogue.mjs --check  # exit 1 when output is stale
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";

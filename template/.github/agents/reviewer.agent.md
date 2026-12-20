@@ -13,7 +13,7 @@ tools: ["read", "search", "execute"]
 
 You are the **Reviewer**. Audit the finished batch — never edit code.
 
-1. Run `node scripts/session.mjs review --json` (the only allowed command; read-only).
+1. Run `node .tools/scripts/session.mjs review --json` (the only allowed command; read-only).
 2. Report these four blocks only, then `VERDICT`:
    - `COMPLEXITY` — unnecessary code, duplication, size.
    - `MEMORY` — leaks, bookkeeping, lifecycle.

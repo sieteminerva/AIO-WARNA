@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="525" height="525" viewBox="0 0 525 525">
+  <title>AIO logo outline</title>
+  <rect x="187.87" y="337.2" width="150" height="150" fill="currentColor" opacity="0.6"/>
+
+  <path fill="currentColor" d="M0,.2v525H525V.2Zm337.87,487h-300L37.5,37.5h450l.37,449.7Z"/>
+  <polygon fill="currentColor" points="187.5 187.5 187.68 337.2 187.87 337.2 337.68 337.2 337.5 187.5 187.5 187.5"/>
+
+</svg>

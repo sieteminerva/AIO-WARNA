@@ -7,12 +7,12 @@
  * `--json` output, and zero-mutation safety.
  *
  * Doors:
- *   node scripts/session.mjs start     STEP 0 — tree, git log, logbook cards, claims, lint warnings
- *   node scripts/session.mjs cp        CP-3 — one checkpoint block, three pointer lines
- *   node scripts/session.mjs end       Pre-compact handoff checklist, audit, and skeletons
- *   node scripts/session.mjs lint      Check line budgets, card cap, and read-only zone violations
- *   node scripts/session.mjs review    Static review of changed files (diff, bloat, hygiene, gates)
- *   node scripts/session.mjs --help
+ *   node .tools/scripts/session.mjs start     STEP 0 — tree, git log, logbook cards, claims, lint warnings
+ *   node .tools/scripts/session.mjs cp        CP-3 — one checkpoint block, three pointer lines
+ *   node .tools/scripts/session.mjs end       Pre-compact handoff checklist, audit, and skeletons
+ *   node .tools/scripts/session.mjs lint      Check line budgets, card cap, and read-only zone violations
+ *   node .tools/scripts/session.mjs review    Static review of changed files (diff, bloat, hygiene, gates)
+ *   node .tools/scripts/session.mjs --help
  */
 import { execSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -52,8 +52,8 @@ const DEFAULT_MANIFEST = {
     },
     {
       name: "Rituals & Scripts",
-      paths: ["scripts/**"],
-      router: "scripts/session.mjs",
+      paths: [".tools/scripts/**"],
+      router: ".tools/scripts/session.mjs",
     },
     {
       name: "Source",
@@ -63,7 +63,7 @@ const DEFAULT_MANIFEST = {
   ],
   rituals: {
     gitLogCount: 8,
-    verifyCommand: "node scripts/session.mjs lint",
+    verifyCommand: "node .tools/scripts/session.mjs lint",
   },
 };
 
@@ -122,11 +122,11 @@ const DIMENSION_NAMES = manifest.dimensions.map((d) => d.name);
 const USAGE = `
 WARNA session ritual runner (manifest-driven, read-only).
 
-  node scripts/session.mjs start     STEP 0: tree, git log, logbook cards, live claims, lint check
-  node scripts/session.mjs cp        CP-3: one checkpoint block, three pointer lines
-  node scripts/session.mjs end       Pre-compact handoff checklist, audit, and skeletons
-  node scripts/session.mjs lint      Validate line budgets, card cap, and read-only zones
-  node scripts/session.mjs review    Static review of changed files: diff/bloat, hygiene, secrets,
+  node .tools/scripts/session.mjs start     STEP 0: tree, git log, logbook cards, live claims, lint check
+  node .tools/scripts/session.mjs cp        CP-3: one checkpoint block, three pointer lines
+  node .tools/scripts/session.mjs end       Pre-compact handoff checklist, audit, and skeletons
+  node .tools/scripts/session.mjs lint      Validate line budgets, card cap, and read-only zones
+  node .tools/scripts/session.mjs review    Static review of changed files: diff/bloat, hygiene, secrets,
                                      boundaries, and (opt-in) project gates
 
 Fields are prompted only when stdin AND stdout are TTYs; pass them as flags otherwise.
@@ -153,9 +153,9 @@ Review flags (read-only unless --run-gates is passed):
   --no-colour        disable ANSI colours
 
 Examples:
-  node scripts/session.mjs end --no-prompt
-  node scripts/session.mjs end --no-prompt --gate "typecheck+build OK" --proved "npm run build → OK" --unproved "pages publish" --next "seed live sheet"
-  node.exe scripts/session.mjs end --no-prompt > .temp/handoff.txt
+  node .tools/scripts/session.mjs end --no-prompt
+  node .tools/scripts/session.mjs end --no-prompt --gate "typecheck+build OK" --proved "npm run build → OK" --unproved "pages publish" --next "seed live sheet"
+  node.exe .tools/scripts/session.mjs end --no-prompt > .temp/handoff.txt
 `;
 
 if (flag("--help") || command === "help") {
@@ -389,7 +389,7 @@ function start(f) {
   const verifyCmd =
     manifest.rituals?.verifyCommand ||
     (Array.isArray(manifest.rituals?.verifyPipeline) ? manifest.rituals.verifyPipeline.join(" && ") : null) ||
-    "node scripts/session.mjs lint";
+    "node .tools/scripts/session.mjs lint";
   const gate =
     f.staged + f.untracked > 0
       ? `code/files may have changed — run \`${verifyCmd}\` before the next commit`

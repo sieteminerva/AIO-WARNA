@@ -1,4 +1,4 @@
-> **STEP 0 (Mandatory):** Run `node scripts/session.mjs start`. Read **only** `.guidance/project/STATUS.md` (≤ 45 lines) and `.guidance/project/README.md` (read-only).
+> **STEP 0 (Mandatory):** Run `node .tools/scripts/session.mjs start`. Read **only** `.guidance/project/STATUS.md` (≤ 45 lines) and `.guidance/project/README.md` (read-only).
 > If `start` reports **SETUP pending**, tell the user first that WARNA is not fully integrated (session/catalogue/manifest may not match the real codebase) before any other work.
 > Do **not** scan directories or open `docs/`, `.archives/`, or other dimensions unless explicitly needed.
 > Claim your write scope in `.guidance/project/REGISTRY.md` **before** editing; overlapping an active scope = stop and ask.
@@ -17,13 +17,13 @@
 
 Stay inside your active dimension. This table maps **dimensions to their router file only**—never dump raw docs, notes, or ad-hoc links here. Do not add rows without explicit instruction.
 
-| Dimension         | Paths                                           | Router                |
-| ----------------- | ----------------------------------------------- | --------------------- |
-| Guidance          | `.guidance/**`                                  | `AGENTS.md`           |
-| Rituals & Scripts | `scripts/**`, `bin/**`                          | `scripts/session.mjs` |
-| Agents            | `.github/agents/**`                             | `.github/agents/`     |
-| Extension         | `ext/**`                                        | `ext/README.md`       |
-| Source            | `src/**`, `app/**`, `packages/**`, `project/**` | `AGENTS.md`           |
+| Dimension         | Paths                                           | Router                       |
+| ----------------- | ----------------------------------------------- | ---------------------------- |
+| Guidance          | `.guidance/**`                                  | `AGENTS.md`                  |
+| Rituals & Scripts | `.tools/scripts/**`, `bin/**`                   | `.tools/scripts/session.mjs` |
+| Agents            | `.github/agents/**`                             | `.github/agents/`            |
+| Extension         | `ext/**`                                        | `ext/README.md`              |
+| Source            | `src/**`, `app/**`, `packages/**`, `project/**` | `AGENTS.md`                  |
 
 ## 3. Hard Zone & Note Rules
 
@@ -35,6 +35,6 @@ Stay inside your active dimension. This table maps **dimensions to their router 
 ## 4. Mandatory Cleanup & Pre-Compact
 
 - **Cleanup Before Wrap-Up / Handoff:** Delete finished `TASK.md` files, clear obsolete `.temp/` scratch logs, release your claim row in `.guidance/project/REGISTRY.md`, prune `/memories/` to ≤ 12 lines, and verify no stray `.md` files exist in `docs/` or `.archives/`.
-- **Review Before Handoff:** Run `node scripts/session.mjs review` and record a `VERDICT` before `end`. `end` blocks while review has `error`s or a human sign-off path is unacknowledged; escalate design, architecture, and public-contract decisions per `.guidance/mandatory/REVIEW.md`.
-- **Pre-Compact Thresholds:** Wrap batch at **~60k**; run cleanup + `node scripts/session.mjs end` + signal compact at **~80k**; hard stop at **~100k**.
+- **Review Before Handoff:** Run `node .tools/scripts/session.mjs review` and record a `VERDICT` before `end`. `end` blocks while review has `error`s or a human sign-off path is unacknowledged; escalate design, architecture, and public-contract decisions per `.guidance/mandatory/REVIEW.md`.
+- **Pre-Compact Thresholds:** Wrap batch at **~60k**; run cleanup + `node .tools/scripts/session.mjs end` + signal compact at **~80k**; hard stop at **~100k**.
 - **Language:** Reply matching the user's language (Indonesian/English); write all repo code, comments, JSDoc, and docs in **English**.

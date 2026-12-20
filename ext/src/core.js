@@ -1,7 +1,7 @@
 /**
  * AIO-WARNA extension core — pure Node helpers (no `vscode` import).
  *
- * Reads the same single source of truth as `scripts/session.mjs`: the manifest
+ * Reads the same single source of truth as `.tools/scripts/session.mjs`: the manifest
  * (`.guidance/manifest.json` → `warna.manifest.json` → defaults) and the state files
  * under the project directory. No caching: every call reads from disk.
  */
@@ -10,9 +10,10 @@ const { existsSync, readFileSync, readdirSync, statSync } = require("node:fs");
 const { join } = require("node:path");
 
 const MANIFEST_FILES = [".guidance/manifest.json", "warna.manifest.json"];
-const FOOTPRINTS = [".guidance", "AGENTS.md", "warna.manifest.json", "scripts/session.mjs"];
+const FOOTPRINTS = [".guidance", "AGENTS.md", "warna.manifest.json", ".tools/scripts/session.mjs"];
+const DEFAULT_SCRIPTS_DIR = ".tools/scripts";
 
-/** Mirrors DEFAULT_MANIFEST.governance.limits in `scripts/session.mjs`. */
+/** Mirrors DEFAULT_MANIFEST.governance.limits in `.tools/scripts/session.mjs`. */
 const DEFAULT_LIMITS = {
   statusMaxLines: 45,
   statusMaxCards: 3,
@@ -80,7 +81,7 @@ function loadManifest(folder) {
       readme: join(folder, governance.readmeDoc ?? ".guidance/project/README.md"),
       rules: join(guidanceDir, "AGENTS_RULES.md"),
       mandatory: join(guidanceDir, "mandatory"),
-      scripts: join(folder, governance.scriptsDir ?? "scripts"),
+      scripts: join(folder, governance.scriptsDir ?? DEFAULT_SCRIPTS_DIR),
     },
   };
 }
@@ -172,7 +173,7 @@ function budgets(paths, limits) {
 
 /** Runs a workspace script with Node and resolves `{ code, stdout, stderr }`. */
 function runCli(folder, script, args = [], options = {}) {
-  const scriptPath = join(folder, options.scriptsDir ?? "scripts", script);
+  const scriptPath = join(folder, options.scriptsDir ?? DEFAULT_SCRIPTS_DIR, script);
   return new Promise((resolve) => {
     if (!existsSync(scriptPath)) {
       resolve({ code: 1, stdout: "", stderr: `Script not found: ${scriptPath}` });

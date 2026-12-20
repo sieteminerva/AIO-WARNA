@@ -31,7 +31,7 @@ You are the **Executor** in straight mode. The brief you are given is self-conta
 
 - If an `old` block does not match exactly, STOP and report the path + the block. Never explore to "fix" it.
 - Follow `.guidance/AGENTS_RULES.md` code style; write repo artifacts in English, reply in the user's language.
-- Run only the gate command named in the brief (e.g. `node scripts/session.mjs lint` / `npm run verify`).
+- Run only the gate command named in the brief (e.g. `node .tools/scripts/session.mjs lint` / `npm run verify`).
 
 ## Return
 

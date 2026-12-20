@@ -251,6 +251,7 @@ function init(target, options) {
       manifestRel,
       project: manifest.name,
       setup: manifest.setup,
+      scriptsDir: governance.scriptsDir ?? ".tools/scripts",
       detected,
       fresh,
       plan: plan.map(({ outRel }) => outRel),
@@ -278,6 +279,7 @@ function init(target, options) {
     manifestRel,
     project: manifest.name,
     setup: manifest.setup,
+    scriptsDir: governance.scriptsDir ?? ".tools/scripts",
     detected,
     fresh,
     plan: plan.map(({ outRel }) => outRel),
@@ -311,22 +313,22 @@ function verify() {
   for (const rel of required) {
     if (!existsSync(join(TEMPLATE, rel))) issues.push(`missing template file: template/${rel}`);
   }
-
-  // The repo root dogfoods WARNA: its scripts must stay identical to the template copies.
-  // `.github/agents/*` is intentionally excluded — a consumer/repo may pin its own model stacks.
-  const mirrored = ["scripts/session.mjs", "scripts/catalogue.mjs", "scripts/lib/review.mjs"];
-  for (const rel of mirrored) {
-    const copy = join(ROOT, rel);
-    const seed = join(TEMPLATE, rel);
-    if (existsSync(copy) && existsSync(seed) && read(copy) !== read(seed)) {
-      issues.push(`${rel}: drift from template/${rel}`);
-    }
-  }
-
   const manifest = readJson(join(TEMPLATE, "warna.manifest.json"), null);
   if (!manifest) issues.push("warna.manifest.json is not valid JSON");
   else if (!manifest.governance) issues.push("warna.manifest.json has no governance block");
 
+  // The repo root dogfoods WARNA: its live scripts must stay identical to the template copies.
+  // `.github/agents/*` is intentionally excluded — a consumer/repo may pin its own model stacks.
+  // The template seed keeps `template/scripts/`; `governance.scriptsDir` decides where `init` routes it.
+  const scriptsDir = manifest?.governance?.scriptsDir ?? ".tools/scripts";
+  const mirrored = ["session.mjs", "catalogue.mjs", "lib/review.mjs"];
+  for (const rel of mirrored) {
+    const copy = join(ROOT, scriptsDir, rel);
+    const seed = join(TEMPLATE, "scripts", rel);
+    if (existsSync(copy) && existsSync(seed) && read(copy) !== read(seed)) {
+      issues.push(`${scriptsDir}/${rel}: drift from template/scripts/${rel}`);
+    }
+  }
   const known = new Set(Object.keys(tokens(manifest ?? { name: "warna", governance: {} })));
   for (const rel of collect()) {
     if (!rel.endsWith(".md")) continue;
@@ -395,7 +397,7 @@ if (command === "init") {
       console.log(
         result.dry
           ? `\n[dry] ${result.plan.length} file(s) would be written to ${result.target}`
-          : `\n[WARNA] ${result.written.length} file(s) written to ${result.target}\nNext: node scripts/session.mjs start`,
+          : `\n[WARNA] ${result.written.length} file(s) written to ${result.target}\nNext: node ${result.scriptsDir}/session.mjs start`,
       );
     }
     process.exit(0);
