@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
-  <title>AIO-WARNA</title>
-  <!-- Monochrome AIO logo: outer square with a transparent inner cutout plus the bottom square.
-       `currentColor` lets VS Code tint it for light/dark themes and hover/active states.
-       The bottom square keeps the brand accent via opacity (60%) instead of a fixed red hex. -->
-  <path fill-rule="evenodd" fill="currentColor" d="M55.68 55.56h888.89v888.89H55.68zM351.97 351.85h296.3v296.3h-296.3z"/>
-  <path fill="currentColor" fill-opacity="0.6" d="M351.97 648.15h296.3v296.3h-296.3z"/>
+<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="525px"
+	 height="525px" viewBox="0 0 525 525" xml:space="preserve">
+	<polygon fill="currentColor" points="487.5,37.5 37.5,37.5 37.9,487.2 187.9,487.2 187.5,187.5 337.5,187.5 337.9,487.2 487.9,487.2 	"/>
+
+	<rect fill="#B3B3B3" opacity="0.4" x="187.9" y="337.2" class="st3" width="150" height="150"/>
+
 </svg>

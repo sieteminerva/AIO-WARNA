@@ -348,6 +348,15 @@ function verify() {
     }
   }
 
+  // The extension ships a mirrored seed; a stale mirror would scaffold an outdated workspace.
+  if (existsSync(join(ROOT, "ext"))) {
+    try {
+      execFileSync(process.execPath, [join(HERE, "sync-ext.mjs"), "--check"], { stdio: "ignore" });
+    } catch {
+      issues.push("ext/ seed is stale — run: node bin/sync-ext.mjs");
+    }
+  }
+
   return { ok: issues.length === 0, files: collect().length, scripts: scripts.length, issues };
 }
 

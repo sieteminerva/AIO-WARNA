@@ -165,8 +165,8 @@ function budgets(paths, limits) {
     const lines = countLines(readText(file));
     rows.push({ name, file, lines, max, over: max > 0 && lines > max });
   };
-  push("STATUS.md", paths.status, limits.statusMaxLines);
-  push("PLAN.md", paths.plan, limits.planMaxLines);
+  push("STATUS", paths.status, limits.statusMaxLines);
+  push("PLAN", paths.plan, limits.planMaxLines);
   return rows;
 }
 
@@ -233,6 +233,7 @@ function loadState(folder) {
     folder,
     manifestPath: base.manifestPath,
     limits: base.limits,
+    paths: base.paths,
     state: { plan, status, claims, rules, budget, activeClaims, overBudget: budget.filter((row) => row.over).length },
   };
 }

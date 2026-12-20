@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "WARNA: Run Extension",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": ["--extensionDevelopmentPath=${workspaceFolder}/ext", "${workspaceFolder}"],
+      "outFiles": ["${workspaceFolder}/ext/src/**/*.js"],
+      "skipFiles": ["<node_internals>/**"],
+      "preLaunchTask": "warna: check ext"
+    },
+    {
+      "name": "WARNA: Run Extension (no workspace)",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": ["--extensionDevelopmentPath=${workspaceFolder}/ext"],
+      "outFiles": ["${workspaceFolder}/ext/src/**/*.js"],
+      "skipFiles": ["<node_internals>/**"],
+      "preLaunchTask": "warna: check ext"
+    }
+  ]
+}

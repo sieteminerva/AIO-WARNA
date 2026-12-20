@@ -5,6 +5,7 @@
  * no state is cached beyond the last refresh, so disk stays the single source of truth.
  */
 const vscode = require("vscode");
+const { existsSync } = require("node:fs");
 
 const icon = (id) => new vscode.ThemeIcon(id);
 
@@ -53,6 +54,10 @@ const row = (label, description, iconId, extra = {}) => ({
   children: extra.children ?? [],
 });
 
+/** Click command that opens a state file in the editor (only when it exists on disk). */
+const open = (path) =>
+  path && existsSync(path) ? { command: "vscode.open", title: "Open", arguments: [vscode.Uri.file(path)] } : undefined;
+
 /** Single info row when the folder is absent/partial (actions live in the Setup view). */
 function infoRoot(state) {
   const message = state?.message ?? "WARNA not detected.";
@@ -64,14 +69,17 @@ class RulesProvider extends BaseProvider {
     const state = this.data;
     if (!state || state.kind !== "ready") return infoRoot(state);
     const { rules, budget, overBudget } = state.state;
+    const paths = state.paths ?? {};
     const budgetChildren = budget.map((entry) =>
       row(`${entry.name}`, `${entry.lines}/${entry.max} lines`, entry.over ? "warning" : "pass", {
         tooltip: `${entry.name}: ${entry.lines} of ${entry.max} lines`,
+        command: open(entry.file),
       }),
     );
     return [
       row("Rules", `${rules.count} across ${rules.docs} file(s)`, "law", {
         tooltip: "Bullets counted in AGENTS_RULES.md + mandatory/*.md",
+        command: open(paths.rules),
       }),
       row("Budgets", overBudget ? `${overBudget} over limit` : "within limits", overBudget ? "warning" : "pass", {
         collapsible: budgetChildren.length > 0,
@@ -89,26 +97,31 @@ class TasksProvider extends BaseProvider {
     const state = this.data;
     if (!state || state.kind !== "ready") return infoRoot(state);
     const { plan, status } = state.state;
+    const paths = state.paths ?? {};
     const groups = [];
     if (plan.items.length > 0) {
       groups.push(
-        row("PLAN.md", `${plan.pending} pending · ${plan.done} done`, "list-unordered", {
+        row("PLAN", `${plan.pending} pending · ${plan.done} done`, "list-unordered", {
           collapsible: true,
+          command: open(paths.plan),
           children: plan.items.map((item) =>
-            row(item.text, item.done ? "done" : "", item.done ? "check" : "circle-large-outline"),
+            row(item.text, item.done ? "done" : "", item.done ? "check" : "circle-large-outline", {
+              command: open(paths.plan),
+            }),
           ),
         }),
       );
     }
     if (status.cards.length > 0) {
       groups.push(
-        row("STATUS.md", `${status.cards.length} card(s)`, "notebook", {
+        row("STATUS", `${status.cards.length} card(s)`, "notebook", {
           collapsible: true,
-          children: status.cards.map((card) => row(card.title, card.state, "bookmark")),
+          command: open(paths.status),
+          children: status.cards.map((card) => row(card.title, card.state, "bookmark", { command: open(paths.status) })),
         }),
       );
     }
-    if (groups.length === 0) groups.push(row("No tasks", "PLAN.md and STATUS.md are empty", "info"));
+    if (groups.length === 0) groups.push(row("No tasks", "PLAN and STATUS are empty", "info"));
     return groups;
   }
 }
@@ -118,10 +131,12 @@ class ClaimsProvider extends BaseProvider {
     const state = this.data;
     if (!state || state.kind !== "ready") return infoRoot(state);
     const { claims, activeClaims } = state.state;
-    if (claims.length === 0) return [row("No claims", "REGISTRY.md has no active rows", "info")];
+    const paths = state.paths ?? {};
+    if (claims.length === 0) return [row("No claims", "REGISTRY has no active rows", "info")];
     return [
       row("Active claims", `${activeClaims} live`, activeClaims ? "lock" : "unlock", {
         collapsible: true,
+        command: open(paths.registry),
         children: claims.map((claim) =>
           row(
             claim.task || "(no task)",
@@ -129,6 +144,7 @@ class ClaimsProvider extends BaseProvider {
             claim.active ? "lock" : "circle-outline",
             {
               tooltip: `Scope: ${claim.scope}\nUpdated: ${claim.updated}`,
+              command: open(paths.registry),
             },
           ),
         ),

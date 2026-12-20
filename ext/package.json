@@ -2,14 +2,23 @@
   "name": "aio-warna-ext",
   "displayName": "AIO-WARNA",
   "description": "WARNA harness sidebar: governance health, live tasks, write-scope claims, CLI rituals.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "sieteminerva",
   "license": "MIT",
   "icon": "media/icon.png",
   "engines": {
     "vscode": "^1.85.0"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sieteminerva/AIO-WARNA.git"
+  },
   "main": "./src/extension.js",
+  "scripts": {
+    "check": "node --check src/core.js && node --check src/views.js && node --check src/commands.js && node --check src/extension.js",
+    "seed": "node ../bin/sync-ext.mjs",
+    "vscode:prepublish": "node ../bin/sync-ext.mjs"
+  },
   "categories": [
     "Other"
   ],
@@ -18,7 +27,7 @@
       "activitybar": [
         {
           "id": "aioWarna",
-          "title": "AIO-WARNA",
+          "title": "AIO WARNA",
           "icon": "media/warna.svg"
         }
       ]
@@ -93,6 +102,12 @@
         "title": "Integrate WARNA",
         "category": "WARNA",
         "icon": "$(add)"
+      },
+      {
+        "command": "aioWarna.addIntegration",
+        "title": "Add WARNA integration to project...",
+        "category": "WARNA",
+        "icon": "$(add)"
       }
     ],
     "menus": {
@@ -127,6 +142,19 @@
         {
           "command": "aioWarna.refresh"
         }
+      ],
+      "file/newFile": [
+        {
+          "command": "aioWarna.addIntegration",
+          "group": "file"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "aioWarna.addIntegration",
+          "when": "explorerResourceIsFolder",
+          "group": "2_workspace"
+        }
       ]
     },
     "configuration": {
@@ -153,7 +181,7 @@
         "aioWarna.installerPath": {
           "type": "string",
           "default": "",
-          "description": "Path to bin/warna.mjs used by Integrate. Empty = auto-detect (sibling repo, then node_modules/aio-warna)."
+          "description": "Path to bin/warna.mjs used by Integrate. Empty = auto-detect (repo checkout, bundled seed, then node_modules/aio-warna)."
         }
       }
     }

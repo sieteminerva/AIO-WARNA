@@ -11,7 +11,13 @@ const { join, resolve } = require("node:path");
 const { loadManifest, runCli, runInit } = require("./core");
 
 /**
- * Resolves the installer `bin/warna.mjs`: explicit setting → sibling repo layout → node_modules.
+ * Resolves the installer `bin/warna.mjs`.
+ *
+ * Order: explicit setting → repo checkout (`ext/` inside AIO-WARNA) → the copy bundled into this
+ * extension → `node_modules/aio-warna`. The bundled copy is what makes Integrate work from a
+ * packaged `.vsix` without publishing to npm: `node bin/sync-ext.mjs` mirrors `bin/warna.mjs` and
+ * `template/` into `ext/`, and `vscode:prepublish` re-runs that mirror on every package.
+ *
  * @param {string} folder
  * @returns {string|null}
  */
@@ -20,6 +26,7 @@ function resolveInstaller(folder) {
   const candidates = [
     configured,
     resolve(__dirname, "..", "..", "bin", "warna.mjs"),
+    resolve(__dirname, "..", "bin", "warna.mjs"),
     folder ? join(folder, "node_modules", "aio-warna", "bin", "warna.mjs") : "",
   ].filter(Boolean);
   return candidates.find((candidate) => existsSync(candidate)) ?? null;
@@ -71,8 +78,12 @@ async function runRitual(door, folder, output, refresh) {
 /** Wires every command; returns disposables. */
 function registerCommands({ getFolder, output, refresh }) {
   const run = (door) => () => runRitual(door, getFolder(), output, refresh);
-  const integrate = async () => {
-    const folder = getFolder();
+  /**
+   * Scaffolds the WARNA template into a folder.
+   * @param {import("vscode").Uri} [target] folder picked from a context menu; defaults to the workspace folder
+   */
+  const integrate = async (target) => {
+    const folder = target?.fsPath ?? getFolder();
     if (!folder) {
       vscode.window.showWarningMessage("WARNA: open a workspace folder first.");
       return;
@@ -80,7 +91,7 @@ function registerCommands({ getFolder, output, refresh }) {
     const installer = resolveInstaller(folder);
     if (!installer) {
       vscode.window.showErrorMessage(
-        "WARNA: installer not found. Set aioWarna.installerPath to bin/warna.mjs or install aio-warna in this workspace.",
+        "WARNA: installer not found — reinstall the extension, or set aioWarna.installerPath to a bin/warna.mjs.",
       );
       return;
     }
@@ -107,6 +118,7 @@ function registerCommands({ getFolder, output, refresh }) {
     vscode.commands.registerCommand("aioWarna.end", run("end")),
     vscode.commands.registerCommand("aioWarna.refresh", () => refresh()),
     vscode.commands.registerCommand("aioWarna.integrate", integrate),
+    vscode.commands.registerCommand("aioWarna.addIntegration", integrate),
   ];
 }
 

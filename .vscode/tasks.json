@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "warna: check ext",
+      "type": "shell",
+      "command": "npm --prefix ext run check",
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "silent", "clear": true }
+    },
+    {
+      "label": "warna: verify repo",
+      "type": "shell",
+      "command": "node bin/warna.mjs verify",
+      "problemMatcher": [],
+      "group": "build",
+      "presentation": { "reveal": "silent", "clear": true }
+    }
+  ]
+}
